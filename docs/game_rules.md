@@ -420,6 +420,7 @@ For each role:
 > **Implemented** (37 player roles + moderator): `villager`, `seer`, `witch`, `aura_seer`, `bodyguard`, `priest`, `hunter`, `prince`, `mayor`, `mason`, `lycan`, `pacifist`, `idiot`, `werewolf`, `wolf_cub`, `alpha_wolf`, `lone_wolf`, `sorceress`, `cupid`, `cult_leader`, `tanner`, `diseased`, `cursed`, `doppelganger`, `marksman`, `squire`, `chupacabra`, `minion`, `huntress`, `tough_guy`, `martyr`, `apprentice_seer`, `old_witch`, `drunk`, `dire_wolf`, `virginia_wolf`, `ghost` (card + variant).
 > **Caderneta-only, village (Hunting Party)**: `mad_bomber` (-2, confirmed on the card), `mystic_seer` (+9), `revealer` (+4), `mentalist` (+6). Mad Bomber: when he dies, the players seated immediately to his left and right also die. The app cannot know the real seating, so it only warns the Moderator, who eliminates them by hand (same for the Vampire Hunter and the Bad Wolf's 2 adjacent kills). The Alpha Wolf now follows the Hunting Party card in the Caderneta: once per game, only after a Werewolf was eliminated during the day, the wolves may turn their victim into a Werewolf instead of killing; online still enforces the original rule.
 > **Drunk**: the Moderator **chooses** the hidden role (any card except the Drunk; Villager and Werewolf listed first, Villager is the default) — no random draw. In Caderneta mode the choice can also be changed at the night-3 reveal; online it is fixed at scenario time.
+> **Cursed**: in the Caderneta, wakes every night (after the Witch, before the Seer), even after conversion, so the Moderator can signal the current team; the Moderator marks the conversion by hand. Online there is no such step: the conversion is automatic and the player sees a banner.
 > **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
 > **NOT yet implemented** online: the five roles above.
 
@@ -1283,6 +1284,7 @@ WAKE_ORDER = [
   'bodyguard',      // each night
   'wolves',         // each night
   'witch',          // after wolves resolved
+  'cursed',         // each night, Caderneta only (Moderator signals the current team)
   'seer',           // each night
   'aura_seer',      // each night
   'sorceress',      // each night (separately from wolves)

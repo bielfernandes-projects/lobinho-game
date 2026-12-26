@@ -3,7 +3,15 @@
 ## Overview
 A real-time multiplayer Werewolf (Lobisomem) party game built with Next.js 16, Supabase (PostgreSQL + Realtime), and Tailwind CSS. Host creates a room, players join, host configures the role scenario, and the classic night/day cycle plays out with a Tribunal day-phase system.
 
-### `<current>` — Instrução acima da carta, Caçadora só a partir da 2ª noite, telas novas abrem no topo; prints da landing refeitos
+### `<current>` — Caderneta: Amaldiçoado acorda toda noite; ⓘ com a função do papel durante a partida
+
+- **Amaldiçoado (Cursed)**: novo passo `cursed` em `NIGHT_STEPS`, toda noite, **depois da Bruxa e antes da Vidente** (tudo o que causa ou impede a morte já aconteceu; a Vidente precisa ver o time novo). O passo diz o que informar ("ainda é da vila" / "é lobo") e tem o botão "Foi atacado: virou lobo" (com desfazer), que troca o papel para `werewolf` e atualiza a contagem de vitória.
+- **Continua acordando depois de virar lobo** (regra em `game_rules.md` 7.3): o papel vira `werewolf`, então quem foi convertido fica em `CadernetaState.cursedConverted` (mantido pelo `setRole`, inclusive por "Trocar papel"). Partidas salvas antes disso carregam com a lista vazia.
+- **Só na Caderneta**: flag `cadernetaOnly` no passo, que o tira de `NIGHT_ROLES` (consulta do jogo online). Online a conversão já é automática e o jogador vê o aviso no celular dele.
+- **ⓘ da função** (`role-info-button.tsx`): na lista de jogadores e em cada passo da noite. Mouse em cima mostra a descrição; toque abre o `RoleInfoModal` (em portal, para não herdar a opacidade de passo feito ou jogador morto). O Painel do Mestre online já tinha esse ⓘ.
+- **Files**: `src/lib/night-steps.ts`, `src/lib/caderneta/state.ts` (+ testes), `src/components/role-info-button.tsx`, `src/components/caderneta/{night-steps-list,players-list}.tsx`, `docs/game_rules.md`. Sem migration.
+
+### `5c1babe` — Instrução acima da carta, Caçadora só a partir da 2ª noite, telas novas abrem no topo; prints da landing refeitos
 
 - **Carta (`deal-screen.tsx`)**: a instrução agora fica **acima** da carta (a leitura vai de cima para baixo) e muda conforme o momento: "👇 SEGURE A CARTA ABAIXO PARA VER O SEU PAPEL" → "Solte para esconder" (enquanto segura) → "Segure de novo se quiser rever". Altura fixa (`min-h-14`) para a carta não pular.
 - **Caçadora (Huntress)**: `when: 'not_first'` em `NIGHT_STEPS`, então **não acorda na 1ª noite** (Caderneta e online, que usam a mesma tabela). Descrição da carta: "Uma vez por jogo, a partir da 2ª noite…" e lembrete no passo da noite. O SQL do online ainda aceitaria um tiro na noite 1 se alguém forçasse; a UI não a acorda mais.
