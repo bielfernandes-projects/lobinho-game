@@ -1,7 +1,7 @@
 // Caderneta do Mestre: pure state + reducer. No React, no Supabase.
 // Relative `.ts` imports on purpose: this file is run directly by `node --test`.
 import { CARD_CATALOG } from '../cards.ts'
-import { NIGHT_STEPS, stepIsAvailable, type NightStep } from '../night-steps.ts'
+import { NIGHT_STEPS, WOLF_ROLES, stepIsAvailable, type NightStep } from '../night-steps.ts'
 import { MAX_PLAYERS, rolesFromCounts, type ScenarioCounts } from '../scenario.ts'
 import { computeWinner, wolfCounts, type Winner } from './winner.ts'
 
@@ -53,6 +53,8 @@ export interface CadernetaState {
   bomberHandled: string[]
   /** Dead Hunters whose "Vampire Hunter" shot the master already resolved. */
   hunterHandled: string[]
+  /** Players who were the Cursed and became wolves: they still wake in the Cursed step every night. */
+  cursedConverted: string[]
 }
 
 export type Action =
@@ -94,6 +96,7 @@ export function initialState(): CadernetaState {
     lastLynchId: null,
     bomberHandled: [],
     hunterHandled: [],
+    cursedConverted: [],
   }
 }
 
@@ -166,6 +169,7 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
         lastLynchId: null,
         bomberHandled: [],
         hunterHandled: [],
+        cursedConverted: [],
       }
     }
     case 'nextDeal': {
@@ -200,9 +204,16 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
       }))
     case 'setNote':
       return mapPlayer(state, action.id, (p) => ({ ...p, note: action.note.slice(0, NOTE_MAX) }))
-    case 'setRole':
-      if (!ROLE_IDS.has(action.role)) return state
-      return mapPlayer(state, action.id, (p) => ({ ...p, role: action.role }))
+    case 'setRole': {
+      const player = state.players.find((p) => p.id === action.id)
+      if (!player || !ROLE_IDS.has(action.role)) return state
+      const wasCursed = player.role === 'cursed' || state.cursedConverted.includes(action.id)
+      const others = state.cursedConverted.filter((id) => id !== action.id)
+      return {
+        ...mapPlayer(state, action.id, (p) => ({ ...p, role: action.role })),
+        cursedConverted: wasCursed && WOLF_ROLES.includes(action.role) ? [...others, action.id] : others,
+      }
+    }
     case 'toggleStep':
       return {
         ...state,
@@ -267,6 +278,7 @@ export function rolesInGame(state: CadernetaState): Set<string> {
 
 export function nightSteps(state: CadernetaState): NightStep[] {
   const roles = rolesInGame(state)
+  if (state.cursedConverted.length > 0) roles.add('cursed')
   return NIGHT_STEPS.filter((s) => stepIsAvailable(s, state.turn, roles))
 }
 
@@ -334,6 +346,9 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
   if (!isStringArray(bomberHandled)) return null
   const hunterHandled = s.hunterHandled ?? []
   if (!isStringArray(hunterHandled)) return null
+  // Absent in games saved before the Cursed had a night step.
+  const cursedConverted = s.cursedConverted ?? []
+  if (!isStringArray(cursedConverted)) return null
   return {
     v: STATE_VERSION,
     phase,
@@ -347,5 +362,6 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
     lastLynchId,
     bomberHandled,
     hunterHandled,
+    cursedConverted,
   }
 }

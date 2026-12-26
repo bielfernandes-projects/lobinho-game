@@ -2,6 +2,7 @@
 
 import { useState, type Dispatch } from 'react'
 import { DRUNK_ROLE_OPTIONS, roleName } from '@/lib/cards'
+import { RoleInfoButton } from '@/components/role-info-button'
 import { wolvesStepNotes } from '@/lib/caderneta/night-notes'
 import { nextStepId, nightSteps, type Action, type CadernetaState, type Tag } from '@/lib/caderneta/state'
 
@@ -39,6 +40,7 @@ const STEP_HINTS: Record<string, string> = {
   mystic_seer: 'Mostre o papel exato do alvo (a Vidente comum só diz vila ou lobo).',
   revealer: 'Se apontar um lobo, ele é eliminado; se errar, o Revelador é eliminado. Use "Matar" na lista.',
   mentalist: 'Diga só se os dois jogadores apontados são do mesmo time ou não.',
+  cursed: 'Acorde-o toda noite, mesmo depois de virar lobo, e informe por sinal o time dele agora. Se os lobos o atacaram esta noite (e ninguém o salvou), ele não morre: vira Lobisomem. Só o ataque dos lobos converte; linchado ou morto de outro jeito, ele morre.',
   huntress: 'Uma vez por jogo. Ela só pode atirar a partir da 2ª noite (por isso não acorda na 1ª).',
 }
 
@@ -76,7 +78,9 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
         <ol className="space-y-2">
           {steps.map((step) => {
             const done = state.doneSteps.includes(step.id)
-            const holders = state.players.filter((p) => step.roles.includes(p.role))
+            const holders = state.players.filter(
+              (p) => step.roles.includes(p.role) || (step.id === 'cursed' && state.cursedConverted.includes(p.id)),
+            )
             const isNext = step.id === next
             return (
               <li
@@ -95,6 +99,7 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                   >
                     {step.label}
                   </span>
+                  <RoleInfoButton id={step.styleRole} />
                   <button
                     type="button"
                     onClick={() => dispatch({ type: 'toggleStep', step: step.id })}
@@ -107,6 +112,30 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                   {holders.map((p) => (p.alive ? p.name : `${p.name} †`)).join(', ')}
                 </p>
                 {STEP_HINTS[step.id] && <p className="text-[11px] text-amber-400">💡 {STEP_HINTS[step.id]}</p>}
+                {step.id === 'cursed' &&
+                  holders
+                    .filter((p) => p.alive)
+                    .map((p) => {
+                      const turned = state.cursedConverted.includes(p.id)
+                      return (
+                        <div key={p.id} className="space-y-1.5">
+                          <p className={`text-xs font-bold ${turned ? 'text-red-400' : 'text-blue-300'}`}>
+                            {turned
+                              ? `🐺 Informe a ${p.name}: VOCÊ É LOBO (passa a acordar com os lobos)`
+                              : `🏘️ Informe a ${p.name}: VOCÊ AINDA É DA VILA`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              dispatch({ type: 'setRole', id: p.id, role: turned ? 'cursed' : 'werewolf' })
+                            }
+                            className="w-full px-3 py-2 rounded-lg text-xs font-bold bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-neutral-100 cursor-pointer transition-all"
+                          >
+                            {turned ? '↺ Desfazer: ainda é da vila' : '🐺 Foi atacado: virou lobo'}
+                          </button>
+                        </div>
+                      )
+                    })}
                 {step.id === 'wolves' &&
                   wolvesStepNotes(state.players, state.turn).map((note) => (
                     <p key={note} className="text-[11px] text-amber-400">{note}</p>

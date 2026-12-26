@@ -16,6 +16,7 @@ import {
   type CadernetaState,
 } from './state.ts'
 import { emptyCounts, rolesFromCounts } from '../scenario.ts'
+import { NIGHT_ROLES } from '../night-steps.ts'
 
 /** Builds a state already in `play` with the given roles (names P0, P1, ...). */
 function played(roles: string[]): CadernetaState {
@@ -238,4 +239,55 @@ test('Caçador de Vampiros: só avisa com vampiro vivo e não elimina ninguém s
   // sem vampiro vivo não há aviso
   const noVamps = reducer(reducer(st, { type: 'setAlive', id: 'p2', alive: false }), { type: 'setAlive', id: 'p4', alive: false })
   assert.deepEqual(pendingHunters(noVamps), [])
+})
+
+// ---- Amaldiçoado ----
+
+const CURSED = ['werewolf', 'cursed', 'seer', 'villager', 'villager', 'villager']
+const hasCursedStep = (s: CadernetaState) => nightSteps(s).some((x) => x.id === 'cursed')
+
+test('Amaldiçoado acorda toda noite, depois dos lobos e antes da Vidente', () => {
+  let s = played(CURSED)
+  for (let turn = 1; turn <= 4; turn++) {
+    const ids = nightSteps(s).map((x) => x.id)
+    assert.deepEqual(ids, ['wolves', 'cursed', 'seer'], `noite ${turn}`)
+    s = reducer(reducer(s, { type: 'toDay' }), { type: 'toNight' })
+  }
+  assert.equal(hasCursedStep(played(SIX)), false)
+})
+
+test('Amaldiçoado que virou lobo conta como lobo e continua acordando no passo dele', () => {
+  let s = played(CURSED)
+  s = reducer(s, { type: 'setRole', id: 'p1', role: 'werewolf' })
+  assert.deepEqual(s.cursedConverted, ['p1'])
+  assert.equal(aliveCounts(s).wolves, 2)
+  s = reducer(reducer(s, { type: 'toDay' }), { type: 'toNight' })
+  assert.ok(hasCursedStep(s))
+  // Morto, o passo continua (blefe), como os outros papéis.
+  assert.ok(hasCursedStep(reducer(s, { type: 'setAlive', id: 'p1', alive: false })))
+})
+
+test('desfazer a conversão, ou trocar para um papel que não é lobo, limpa o registro', () => {
+  const converted = reducer(played(CURSED), { type: 'setRole', id: 'p1', role: 'werewolf' })
+  const undone = reducer(converted, { type: 'setRole', id: 'p1', role: 'cursed' })
+  assert.deepEqual(undone.cursedConverted, [])
+  assert.ok(hasCursedStep(undone))
+  const villager = reducer(converted, { type: 'setRole', id: 'p1', role: 'villager' })
+  assert.equal(hasCursedStep(villager), false)
+  // Quem nunca foi Amaldiçoado não entra no registro.
+  assert.deepEqual(reducer(played(CURSED), { type: 'setRole', id: 'p3', role: 'werewolf' }).cursedConverted, [])
+})
+
+test('sanitizeState preserva a conversão e aceita partidas salvas antes dela', () => {
+  const s = reducer(played(CURSED), { type: 'setRole', id: 'p1', role: 'werewolf' })
+  assert.deepEqual(sanitizeState(JSON.parse(JSON.stringify(s)))?.cursedConverted, ['p1'])
+  const old = JSON.parse(JSON.stringify(s))
+  delete old.cursedConverted
+  assert.deepEqual(sanitizeState(old)?.cursedConverted, [])
+  assert.equal(sanitizeState({ ...s, cursedConverted: [1] }), null)
+})
+
+test('o jogo online não busca o Amaldiçoado como papel noturno', () => {
+  assert.equal(NIGHT_ROLES.includes('cursed'), false)
+  assert.ok(NIGHT_ROLES.includes('seer'))
 })

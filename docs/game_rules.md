@@ -106,7 +106,7 @@ When a player's `is_alive` becomes `false`:
 ### 2.4 Team-switching
 
 Three roles can switch teams during a game:
-- **Cursed** — village → werewolf (when attacked by wolves or lynched)
+- **Cursed** — village → werewolf (ONLY when attacked by wolves)
 - **Doppelgänger** — village → target's team (when target dies)
 - **Drunk** — village → hidden role (revealed night 3)
 
@@ -290,10 +290,8 @@ If the lynched (or night-killed) player is a **Hunter**:
 ### 5.6 Cursed on lynch
 
 If a **Cursed** is lynched:
-- They do NOT die
-- Their role changes to `werewolf`
-- They become part of the wolf team
-- Cursed banner shown to the player
+- They die like any other player and do NOT become a wolf
+- Only a wolf attack converts the Cursed (lynch, poison, shots and every other cause kill normally)
 
 ### 5.7 Day actions (non-tribunal)
 
@@ -420,6 +418,7 @@ For each role:
 > **Implemented** (37 player roles + moderator): `villager`, `seer`, `witch`, `aura_seer`, `bodyguard`, `priest`, `hunter`, `prince`, `mayor`, `mason`, `lycan`, `pacifist`, `idiot`, `werewolf`, `wolf_cub`, `alpha_wolf`, `lone_wolf`, `sorceress`, `cupid`, `cult_leader`, `tanner`, `diseased`, `cursed`, `doppelganger`, `marksman`, `squire`, `chupacabra`, `minion`, `huntress`, `tough_guy`, `martyr`, `apprentice_seer`, `old_witch`, `drunk`, `dire_wolf`, `virginia_wolf`, `ghost` (card + variant).
 > **Caderneta-only, village (Hunting Party)**: `mad_bomber` (-2, confirmed on the card), `mystic_seer` (+9), `revealer` (+4), `mentalist` (+6). Mad Bomber: when he dies, the players seated immediately to his left and right also die. The app cannot know the real seating, so it only warns the Moderator, who eliminates them by hand (same for the Vampire Hunter and the Bad Wolf's 2 adjacent kills). The Alpha Wolf now follows the Hunting Party card in the Caderneta: once per game, only after a Werewolf was eliminated during the day, the wolves may turn their victim into a Werewolf instead of killing; online still enforces the original rule.
 > **Drunk**: the Moderator **chooses** the hidden role (any card except the Drunk; Villager and Werewolf listed first, Villager is the default) — no random draw. In Caderneta mode the choice can also be changed at the night-3 reveal; online it is fixed at scenario time.
+> **Cursed**: in the Caderneta, wakes every night (after the Witch, before the Seer), even after conversion, so the Moderator can signal the current team; the Moderator marks the conversion by hand. Online there is no such step: the conversion is automatic and the player sees a banner.
 > **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
 > **NOT yet implemented** online: the five roles above.
 
@@ -677,7 +676,7 @@ For each role:
 | Wake | (always wakes, even after conversion, for Moderator to signal team) |
 | **Description (EN)** | You are on the Village team until you are attacked by wolves — then you become a Werewolf. |
 | **Description (PT)** | É do time vila até ser alvo dos lobos e ir pro time deles. |
-| **Mechanics** | When attacked by wolves (and would die): does NOT die. Instead, role changes to `werewolf`, becomes a wolf team member, joins the wolf pack. When LYNCHED: same — does NOT die, role changes to `werewolf`. Witch POISON kills normally (no conversion). Seer sees Cursed as Village until conversion. Moderator wakes the Cursed every night, even after conversion, to show them the V/W signal. |
+| **Mechanics** | When attacked by wolves (and would die): does NOT die. Instead, role changes to `werewolf`, becomes a wolf team member, joins the wolf pack. ONLY the wolves' attack converts: when LYNCHED, poisoned or killed in any other way, the Cursed dies normally (no conversion). Seer sees Cursed as Village until conversion. Moderator wakes the Cursed every night, even after conversion, to show them the V/W signal. |
 
 #### `doppelganger` — Doppelgänger / Doppelgänger
 | Field | Value |
@@ -1067,7 +1066,7 @@ When a player dies, the death is recorded in `last_event.victims[].cause`:
 | `prince` (other cause) | Alive Squire promoted to Prince |
 | `wolf_cub` | `rooms.wolves_frenzy = true` — next night, wolves kill 2 |
 | `diseased` (wolf kill) | `game_state.diseased_skip_wolves = true` — next night, wolves skip |
-| `cursed` (wolf attack or lynch) | Role changes to `werewolf`, not dead |
+| `cursed` (wolf attack only) | Role changes to `werewolf`, not dead. Any other cause, lynch included, kills |
 | `doppelganger` (any cause) | Doesn't die — but role-copy may apply (when TARGET dies) |
 | `cupid` (any cause) | Cupid's soulmates remain bound (Cupid's death doesn't break the chain) |
 | Any player with soulmate | Soulmate dies too (death chain) |
@@ -1283,6 +1282,7 @@ WAKE_ORDER = [
   'bodyguard',      // each night
   'wolves',         // each night
   'witch',          // after wolves resolved
+  'cursed',         // each night, Caderneta only (Moderator signals the current team)
   'seer',           // each night
   'aura_seer',      // each night
   'sorceress',      // each night (separately from wolves)

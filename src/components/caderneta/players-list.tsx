@@ -2,6 +2,7 @@
 
 import { useState, type Dispatch } from 'react'
 import { CARD_CATALOG, ROLE_STYLE, roleName } from '@/lib/cards'
+import { RoleInfoButton } from '@/components/role-info-button'
 import { RoleName } from '@/components/role-name'
 import { NOTE_MAX, TAGS, type Action, type CadernetaState } from '@/lib/caderneta/state'
 
@@ -50,6 +51,7 @@ export function PlayersList({ state, dispatch }: PlayersListProps) {
                 )}
                 {p.note && <span className="block mt-1 truncate text-[11px] text-neutral-600">{p.note}</span>}
               </button>
+              <RoleInfoButton id={p.role} />
               <div className="shrink-0 flex flex-col gap-1">
                 {p.alive && state.view === 'day' && (
                   <button

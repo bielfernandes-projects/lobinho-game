@@ -25,6 +25,8 @@ export interface NightStep {
   when: NightRule
   /** night_actions.action_type values that mean "this step is done" */
   actions: string[]
+  /** the online game must not wake this step (it handles the role another way) */
+  cadernetaOnly?: boolean
 }
 
 // Array order IS the wake order (dependencies: the Witch after the wolves, etc.).
@@ -42,6 +44,9 @@ export const NIGHT_STEPS: NightStep[] = [
   { id: 'virginia_wolf', roles: ['virginia_wolf'], styleRole: 'virginia_wolf', label: '🐺 Virginia Wolf', wakeLabel: '🐺 Acordar Virginia Wolf', when: 'first', actions: ['virginia_partner'] },
   { id: 'vampires', roles: ['vampire'], styleRole: 'vampire', label: '🧛 Vampiros', wakeLabel: '🧛 Acordar Vampiros', when: 'any', actions: [] },
   { id: 'witch', roles: ['witch'], styleRole: 'witch', label: '🧪 Bruxa', wakeLabel: '🧪 Acordar Bruxa', when: 'not_first', actions: ['witch_save', 'witch_poison', 'witch_skip'] },
+  // After everything that can cause or prevent the wolves' kill, before the Seer (who must see the new team).
+  // Online the phone shows the converted player a banner, so the step does not exist there.
+  { id: 'cursed', roles: ['cursed'], styleRole: 'cursed', label: '🔮 Amaldiçoado', wakeLabel: '🔮 Acordar Amaldiçoado', when: 'any', actions: [], cadernetaOnly: true },
   { id: 'seer', roles: ['seer'], styleRole: 'seer', label: '🔮 Vidente', wakeLabel: '🔮 Acordar Vidente', when: 'any', actions: ['seer_investigate'] },
   { id: 'aura_seer', roles: ['aura_seer'], styleRole: 'aura_seer', label: '👁️ Vidente de Aura', wakeLabel: '👁️ Acordar Vidente de Aura', when: 'any', actions: ['aura_investigate'] },
   { id: 'mystic_seer', roles: ['mystic_seer'], styleRole: 'mystic_seer', label: '🔮 Vidente Mística', wakeLabel: '🔮 Acordar Vidente Mística', when: 'any', actions: [] },
@@ -64,8 +69,8 @@ export const NIGHT_ROLE_LABELS: Record<string, string> = Object.fromEntries(
   NIGHT_STEPS.map((s) => [s.id, s.label])
 )
 
-/** Every player role that can matter at night (used to ask the database who is in the game). */
-export const NIGHT_ROLES = [...new Set(NIGHT_STEPS.flatMap((s) => s.roles))]
+/** Every player role that can matter at night online (used to ask the database who is in the game). */
+export const NIGHT_ROLES = [...new Set(NIGHT_STEPS.filter((s) => !s.cadernetaOnly).flatMap((s) => s.roles))]
 
 export function stepHappensOnNight(step: NightStep, turnIndex: number): boolean {
   switch (step.when) {

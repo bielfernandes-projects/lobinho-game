@@ -1,4 +1,4 @@
--- Lynch the accused. Decides who actually dies (Prince immunity, Cursed conversion, Martyr swap,
+-- Lynch the accused. Decides who actually dies (Prince immunity, Martyr swap,
 -- Old Witch immunity) and delegates the death itself, and everything that follows from it, to the
 -- death module (kill_players).
 CREATE OR REPLACE FUNCTION public.host_execute_accused(p_room_id uuid)
@@ -63,32 +63,6 @@ BEGIN
         last_vote_result = jsonb_build_object('type', 'prince_reveal', 'victim_name', v_accused_name, 'victim_role', v_accused_role)
     WHERE room_id = p_room_id;
     RETURN jsonb_build_object('success', true, 'prince_reveal', true, 'victim_name', v_accused_name);
-  END IF;
-
-  -- Cursed: lynching converts, does not kill
-  IF v_accused_role = 'cursed' THEN
-    UPDATE players SET role = 'werewolf' WHERE id = v_accused_id;
-    UPDATE game_state
-    SET current_phase = 'night',
-        turn_index = v_turn + 1,
-        phase_started_at = now(),
-        current_accused_id = NULL,
-        last_event = jsonb_build_object(
-          'type', 'vote_result', 'event_type', 'lynch',
-          'victim_id', v_accused_id, 'victim_name', v_accused_name,
-          'victim_role', 'werewolf',
-          'cursed_converted', true,
-          'cursed_converted_id', v_accused_id,
-          'cursed_converted_name', v_accused_name
-        ),
-        last_vote_result = jsonb_build_object(
-          'type', 'lynch', 'victim_name', v_accused_name, 'victim_role', 'werewolf',
-          'cursed_converted', true,
-          'cursed_converted_name', v_accused_name
-        )
-    WHERE room_id = p_room_id;
-    v_game_over := check_game_over(p_room_id);
-    RETURN jsonb_build_object('success', true, 'cursed_converted', true, 'game_over', v_game_over);
   END IF;
 
   -- Everything else dies through the death module
