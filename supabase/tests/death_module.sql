@@ -125,6 +125,19 @@ BEGIN
   r := resolve_night(v_room);
   IF (SELECT is_alive FROM players WHERE id = tg) THEN RAISE EXCEPTION 'FALHOU 12b: Tough Guy deveria morrer na noite seguinte'; END IF;
 
+  -- 13. Cursed: the wolves convert him...
+  INSERT INTO players (room_id, name, user_id, role) VALUES (v_room, 'CU1', pg_temp.mkuser(), 'cursed') RETURNING id INTO x;
+  UPDATE game_state SET current_phase = 'night', turn_index = 7 WHERE room_id = v_room;
+  INSERT INTO night_actions (room_id, turn_index, actor_id, action_type, target_id) VALUES (v_room, 7, w, 'werewolf_kill', x);
+  r := resolve_night(v_room);
+  IF NOT (SELECT is_alive AND role = 'werewolf' FROM players WHERE id = x) THEN RAISE EXCEPTION 'FALHOU 13a: Amaldicoado atacado deveria virar lobo'; END IF;
+  -- ...but a lynch kills him
+  INSERT INTO players (room_id, name, user_id, role) VALUES (v_room, 'CU2', pg_temp.mkuser(), 'cursed') RETURNING id INTO x;
+  UPDATE game_state SET current_phase = 'day', day_step = 'reveal', current_accused_id = x WHERE room_id = v_room;
+  r := host_execute_accused(v_room);
+  IF (SELECT is_alive OR role <> 'cursed' FROM players WHERE id = x) THEN RAISE EXCEPTION 'FALHOU 13b: Amaldicoado linchado deveria morrer sem virar lobo'; END IF;
+  IF (SELECT day_step FROM game_state WHERE room_id = v_room) <> 'lynch_reveal' THEN RAISE EXCEPTION 'FALHOU 13c: deveria mostrar o linchamento'; END IF;
+
   RAISE EXCEPTION 'TODOS OS TESTES PASSARAM (rollback intencional)';
 END
 $test$;

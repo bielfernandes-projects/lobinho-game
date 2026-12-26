@@ -106,7 +106,7 @@ When a player's `is_alive` becomes `false`:
 ### 2.4 Team-switching
 
 Three roles can switch teams during a game:
-- **Cursed** — village → werewolf (when attacked by wolves or lynched)
+- **Cursed** — village → werewolf (ONLY when attacked by wolves)
 - **Doppelgänger** — village → target's team (when target dies)
 - **Drunk** — village → hidden role (revealed night 3)
 
@@ -290,10 +290,8 @@ If the lynched (or night-killed) player is a **Hunter**:
 ### 5.6 Cursed on lynch
 
 If a **Cursed** is lynched:
-- They do NOT die
-- Their role changes to `werewolf`
-- They become part of the wolf team
-- Cursed banner shown to the player
+- They die like any other player and do NOT become a wolf
+- Only a wolf attack converts the Cursed (lynch, poison, shots and every other cause kill normally)
 
 ### 5.7 Day actions (non-tribunal)
 
@@ -678,7 +676,7 @@ For each role:
 | Wake | (always wakes, even after conversion, for Moderator to signal team) |
 | **Description (EN)** | You are on the Village team until you are attacked by wolves — then you become a Werewolf. |
 | **Description (PT)** | É do time vila até ser alvo dos lobos e ir pro time deles. |
-| **Mechanics** | When attacked by wolves (and would die): does NOT die. Instead, role changes to `werewolf`, becomes a wolf team member, joins the wolf pack. When LYNCHED: same — does NOT die, role changes to `werewolf`. Witch POISON kills normally (no conversion). Seer sees Cursed as Village until conversion. Moderator wakes the Cursed every night, even after conversion, to show them the V/W signal. |
+| **Mechanics** | When attacked by wolves (and would die): does NOT die. Instead, role changes to `werewolf`, becomes a wolf team member, joins the wolf pack. ONLY the wolves' attack converts: when LYNCHED, poisoned or killed in any other way, the Cursed dies normally (no conversion). Seer sees Cursed as Village until conversion. Moderator wakes the Cursed every night, even after conversion, to show them the V/W signal. |
 
 #### `doppelganger` — Doppelgänger / Doppelgänger
 | Field | Value |
@@ -1068,7 +1066,7 @@ When a player dies, the death is recorded in `last_event.victims[].cause`:
 | `prince` (other cause) | Alive Squire promoted to Prince |
 | `wolf_cub` | `rooms.wolves_frenzy = true` — next night, wolves kill 2 |
 | `diseased` (wolf kill) | `game_state.diseased_skip_wolves = true` — next night, wolves skip |
-| `cursed` (wolf attack or lynch) | Role changes to `werewolf`, not dead |
+| `cursed` (wolf attack only) | Role changes to `werewolf`, not dead. Any other cause, lynch included, kills |
 | `doppelganger` (any cause) | Doesn't die — but role-copy may apply (when TARGET dies) |
 | `cupid` (any cause) | Cupid's soulmates remain bound (Cupid's death doesn't break the chain) |
 | Any player with soulmate | Soulmate dies too (death chain) |

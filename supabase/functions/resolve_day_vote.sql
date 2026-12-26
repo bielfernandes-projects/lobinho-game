@@ -21,8 +21,6 @@ DECLARE
   v_hunter_pending BOOLEAN := false;
   v_hunter_id UUID;
   v_prince_died BOOLEAN := false;
-  v_cursed_converted BOOLEAN := false;
-  v_cursed_converted_name TEXT;
   v_doppelganger_id UUID;
   v_doppelganger_new_role TEXT;
   v_doppelganger_new_role_name TEXT;
@@ -97,35 +95,6 @@ BEGIN
       RETURN jsonb_build_object('success', true, 'prince_reveal', true, 'victim_name', v_victim_name);
     END IF;
 
-    -- CURSED: linchamento converte mas NÃO morre
-    IF v_target_role = 'cursed' THEN
-      UPDATE players SET role = 'werewolf' WHERE id = v_target_id;
-      v_target_role := 'werewolf';
-      v_cursed_converted := true;
-      v_cursed_converted_name := v_victim_name;
-      -- Cursed SOBREVIVE — avançar para noite sem vítima
-      UPDATE game_state
-      SET current_phase = 'night',
-          turn_index = v_turn + 1,
-          phase_started_at = now(),
-          current_accused_id = NULL,
-          last_event = jsonb_build_object(
-            'type', 'vote_result', 'event_type', 'lynch',
-            'victim_id', v_target_id, 'victim_name', v_victim_name,
-            'victim_role', v_target_role,
-            'cursed_converted', v_cursed_converted,
-            'cursed_converted_name', v_cursed_converted_name
-          ),
-          last_vote_result = jsonb_build_object(
-            'type', 'lynch', 'victim_name', v_victim_name, 'victim_role', v_target_role,
-            'cursed_converted', v_cursed_converted,
-            'cursed_converted_name', v_cursed_converted_name
-          )
-      WHERE room_id = p_room_id;
-      v_game_over := check_game_over(p_room_id);
-      RETURN jsonb_build_object('success', true, 'cursed_converted', true, 'game_over', v_game_over);
-    END IF;
-
     -- Matar o acusado
     UPDATE players SET is_alive = false WHERE id = v_target_id;
 
@@ -194,16 +163,12 @@ BEGIN
           'type', 'vote_result', 'event_type', 'lynch',
           'victim_id', v_target_id, 'victim_name', v_victim_name,
           'victim_role', v_target_role,
-          'soulmate_name', v_soulmate_name, 'soulmate_role', v_soulmate_role,
-          'cursed_converted', v_cursed_converted,
-          'cursed_converted_name', v_cursed_converted_name
+          'soulmate_name', v_soulmate_name, 'soulmate_role', v_soulmate_role
         ),
         last_vote_result = jsonb_build_object(
           'type', 'lynch',
           'victim_name', v_victim_name, 'victim_role', v_target_role,
-          'soulmate_name', v_soulmate_name, 'soulmate_role', v_soulmate_role,
-          'cursed_converted', v_cursed_converted,
-          'cursed_converted_name', v_cursed_converted_name
+          'soulmate_name', v_soulmate_name, 'soulmate_role', v_soulmate_role
         ),
         hunter_pending = v_hunter_pending,
         hunter_id = CASE WHEN v_hunter_pending THEN v_hunter_id ELSE NULL END

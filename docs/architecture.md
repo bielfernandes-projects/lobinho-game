@@ -3,6 +3,13 @@
 ## Overview
 A real-time multiplayer Werewolf (Lobisomem) party game built with Next.js 16, Supabase (PostgreSQL + Realtime), and Tailwind CSS. Host creates a room, players join, host configures the role scenario, and the classic night/day cycle plays out with a Tribunal day-phase system.
 
+### `<current>` — Amaldiçoado só vira lobo pelo ataque dos lobos
+
+- **Regra** (decisão do dono do projeto): linchado, envenenado ou morto de qualquer outro jeito, o Amaldiçoado **morre**. Substitui a regra anterior de "sobrevive ao linchamento".
+- **Online**: removido o ramo `cursed` de `host_execute_accused` e `resolve_day_vote`; `resolve_night` não mudou. **Caderneta**: o "Linchar" já eliminava; só a dica do passo ficou mais explícita.
+- **Teste**: check 13 em `supabase/tests/death_module.sql` (lobos convertem, linchamento mata).
+- **Files**: `supabase/migrations/20261226050000_cursed_only_converts_by_wolves.sql`, `supabase/functions/{host_execute_accused,resolve_day_vote}.sql`, `supabase/tests/death_module.sql`, `docs/game_rules.md`, `night-steps-list.tsx`.
+
 ### `<current>` — Caderneta: Amaldiçoado acorda toda noite; ⓘ com a função do papel durante a partida
 
 - **Amaldiçoado (Cursed)**: novo passo `cursed` em `NIGHT_STEPS`, toda noite, **depois da Bruxa e antes da Vidente** (tudo o que causa ou impede a morte já aconteceu; a Vidente precisa ver o time novo). O passo diz o que informar ("ainda é da vila" / "é lobo") e tem o botão "Foi atacado: virou lobo" (com desfazer), que troca o papel para `werewolf` e atualiza a contagem de vitória.
