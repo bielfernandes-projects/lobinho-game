@@ -51,12 +51,15 @@ export const ROLE_STYLE: Record<string, string> = {
   bad_wolf: 'bg-red-200 text-red-800 border-red-400',
   fruit_brute: 'bg-red-100 text-red-700 border-red-300',
   wolverine: 'bg-red-100 text-red-700 border-red-300',
+  teen_wolf: 'bg-red-100 text-red-700 border-red-300',
+  totem_wolf: 'bg-red-100 text-red-700 border-red-300',
   hoodlum: 'bg-gray-200 text-gray-700 border-gray-400',
   vampire: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-300',
   mad_bomber: 'bg-orange-100 text-orange-700 border-orange-300',
   mystic_seer: 'bg-purple-100 text-purple-700 border-purple-300',
   revealer: 'bg-amber-100 text-amber-700 border-amber-300',
   mentalist: 'bg-indigo-100 text-indigo-700 border-indigo-300',
+  pi: 'bg-indigo-100 text-indigo-700 border-indigo-300',
 }
 
 export const ROLE_LABEL: Record<string, string> = {
@@ -101,12 +104,15 @@ export const ROLE_LABEL: Record<string, string> = {
   bad_wolf: '🐺 Lobo Mau',
   fruit_brute: '🐺 Lobo Vegetariano',
   wolverine: '🐺 Wolverine',
+  teen_wolf: '🐺 Lobisomem Adolescente',
+  totem_wolf: '🐺 Lobo Totem',
   hoodlum: '🎯 Bandido',
   vampire: '🧛 Vampiro',
   mad_bomber: '💣 Mad Bomber',
   mystic_seer: '🔮 Vidente Mística',
   revealer: '⚡ Revelador',
   mentalist: '🧠 Mentalista',
+  pi: '🕵️ Investigador Paranormal',
 }
 
 export const ROLE_TRANSLATION: Record<string, string> = {
@@ -151,12 +157,15 @@ export const ROLE_TRANSLATION: Record<string, string> = {
   bad_wolf: 'Lobo Mau',
   fruit_brute: 'Lobo Vegetariano',
   wolverine: 'Wolverine',
+  teen_wolf: 'Lobisomem Adolescente',
+  totem_wolf: 'Lobo Totem',
   hoodlum: 'Bandido',
   vampire: 'Vampiro',
   mad_bomber: 'Mad Bomber',
   mystic_seer: 'Vidente Mística',
   revealer: 'Revelador',
   mentalist: 'Mentalista',
+  pi: 'Investigador Paranormal',
 }
 
 export const CARD_CATALOG: CardDefinition[] = [
@@ -477,6 +486,24 @@ export const CARD_CATALOG: CardDefinition[] = [
       'Acorda com os lobos toda noite. Se for o último lobo do jogo, não consegue eliminar ninguém à noite.',
   },
   {
+    id: 'teen_wolf',
+    name: 'Teenage Werewolf',
+    points: -4,
+    team: 'wolf',
+    cadernetaOnly: true,
+    description:
+      'Acorda com os lobos toda noite. Todo dia você precisa falar a palavra "lobisomem"; se não falar, morre antes de a noite cair.',
+  },
+  {
+    id: 'totem_wolf',
+    name: 'Totem Wolf',
+    points: -9,
+    team: 'wolf',
+    cadernetaOnly: true,
+    description:
+      'Acorda com os lobos toda noite. Na 1ª noite, combine um sinal discreto com o mestre. Uma vez por partida, durante o dia e antes da contagem final dos votos, faça o sinal: o dia acaba na hora, sem eliminação.',
+  },
+  {
     id: 'hoodlum',
     name: 'Hoodlum',
     points: 0,
@@ -528,6 +555,15 @@ export const CARD_CATALOG: CardDefinition[] = [
     cadernetaOnly: true,
     description:
       'Toda noite, você pode apontar dois jogadores e saber se eles estão no mesmo time ou não.',
+  },
+  {
+    id: 'pi',
+    name: 'P.I.',
+    points: 3,
+    team: 'village',
+    cadernetaOnly: true,
+    description:
+      'Uma noite por partida, aponte para um jogador. O mestre diz se há pelo menos um lobisomem entre ele e os dois vizinhos imediatos (esquerda e direita), sem dizer quem nem quantos.',
   },
 ]
 

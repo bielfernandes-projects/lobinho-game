@@ -5,7 +5,7 @@
 export const WOLF_ROLES = [
   'werewolf', 'wolf_cub', 'alpha_wolf', 'lone_wolf', 'dire_wolf', 'virginia_wolf',
   // Caderneta-only (not in the database yet)
-  'bad_wolf', 'fruit_brute', 'wolverine',
+  'bad_wolf', 'fruit_brute', 'wolverine', 'teen_wolf', 'totem_wolf',
 ]
 
 /** Which nights a step happens on. */
@@ -42,6 +42,7 @@ export const NIGHT_STEPS: NightStep[] = [
   { id: 'wolves', roles: WOLF_ROLES, styleRole: 'werewolf', label: '🐺 Lobisomens', wakeLabel: '🐺 Acordar Lobos', when: 'any', actions: ['werewolf_kill'] },
   { id: 'dire_wolf', roles: ['dire_wolf'], styleRole: 'dire_wolf', label: '🐺 Lobo Aproveitador', wakeLabel: '🐺 Acordar Lobo Aproveitador', when: 'first', actions: ['dire_wolf_companion'] },
   { id: 'virginia_wolf', roles: ['virginia_wolf'], styleRole: 'virginia_wolf', label: '🐺 Virginia Wolf', wakeLabel: '🐺 Acordar Virginia Wolf', when: 'first', actions: ['virginia_partner'] },
+  { id: 'totem_wolf', roles: ['totem_wolf'], styleRole: 'totem_wolf', label: '🐺 Lobo Totem', wakeLabel: '🐺 Acordar Lobo Totem', when: 'first', actions: [], cadernetaOnly: true },
   { id: 'vampires', roles: ['vampire'], styleRole: 'vampire', label: '🧛 Vampiros', wakeLabel: '🧛 Acordar Vampiros', when: 'any', actions: [] },
   { id: 'witch', roles: ['witch'], styleRole: 'witch', label: '🧪 Bruxa', wakeLabel: '🧪 Acordar Bruxa', when: 'not_first', actions: ['witch_save', 'witch_poison', 'witch_skip'] },
   // After everything that can cause or prevent the wolves' kill, before the Seer (who must see the new team).
@@ -52,6 +53,7 @@ export const NIGHT_STEPS: NightStep[] = [
   { id: 'mystic_seer', roles: ['mystic_seer'], styleRole: 'mystic_seer', label: '🔮 Vidente Mística', wakeLabel: '🔮 Acordar Vidente Mística', when: 'any', actions: [] },
   { id: 'revealer', roles: ['revealer'], styleRole: 'revealer', label: '⚡ Revelador', wakeLabel: '⚡ Acordar Revelador', when: 'any', actions: [] },
   { id: 'mentalist', roles: ['mentalist'], styleRole: 'mentalist', label: '🧠 Mentalista', wakeLabel: '🧠 Acordar Mentalista', when: 'any', actions: [] },
+  { id: 'pi', roles: ['pi'], styleRole: 'pi', label: '🕵️ P.I. (Investigador Paranormal)', wakeLabel: '🕵️ Acordar P.I.', when: 'any', actions: [], cadernetaOnly: true },
   { id: 'sorceress', roles: ['sorceress'], styleRole: 'sorceress', label: '🔮 Feiticeira', wakeLabel: '🔮 Acordar Feiticeira', when: 'any', actions: ['sorceress_search'] },
   { id: 'chupacabra', roles: ['chupacabra'], styleRole: 'chupacabra', label: '🦇 Chupacu', wakeLabel: '🦇 Acordar Chupacu', when: 'any', actions: ['chupacabra_kill'] },
   { id: 'huntress', roles: ['huntress'], styleRole: 'huntress', label: '🏹 Caçadora', wakeLabel: '🏹 Acordar Caçadora', when: 'not_first', actions: ['huntress_kill'] },

@@ -11,7 +11,9 @@ import {
   pendingHunters,
   pickDrunkRole,
   reducer,
+  readyTotems,
   sanitizeState,
+  silentTeens,
   winnerOf,
   type CadernetaState,
 } from './state.ts'
@@ -290,4 +292,69 @@ test('sanitizeState preserva a conversão e aceita partidas salvas antes dela', 
 test('o jogo online não busca o Amaldiçoado como papel noturno', () => {
   assert.equal(NIGHT_ROLES.includes('cursed'), false)
   assert.ok(NIGHT_ROLES.includes('seer'))
+})
+
+// ---- Lobisomem Adolescente e Lobo Totem ----
+
+const day = (s: CadernetaState) => reducer(s, { type: 'toDay' })
+const night = (s: CadernetaState) => reducer(s, { type: 'toNight' })
+
+test('Adolescente fica pendente todo dia até falar; morto ou à noite, não', () => {
+  const s = day(played(['teen_wolf', 'seer', 'villager', 'villager', 'villager', 'villager']))
+  assert.deepEqual(silentTeens(s).map((p) => p.id), ['p0'])
+  const spoke = reducer(s, { type: 'toggleSpoke', id: 'p0' })
+  assert.equal(silentTeens(spoke).length, 0)
+  assert.equal(silentTeens(reducer(spoke, { type: 'toggleSpoke', id: 'p0' })).length, 1)
+  assert.equal(silentTeens(night(spoke)).length, 0)
+  assert.equal(silentTeens(day(night(spoke))).length, 1)
+  assert.equal(silentTeens(reducer(s, { type: 'setAlive', id: 'p0', alive: false })).length, 0)
+})
+
+const TOTEM = ['totem_wolf', 'teen_wolf', 'seer', 'villager', 'villager', 'villager']
+
+test('Totem acorda com os lobos e tem passo próprio só na 1ª noite', () => {
+  const s = played(TOTEM)
+  assert.deepEqual(nightSteps(s).map((x) => x.id), ['wolves', 'totem_wolf', 'seer'])
+  assert.deepEqual(nightSteps(night(day(s))).map((x) => x.id), ['wolves', 'seer'])
+  assert.equal(aliveCounts(s).wolves, 2)
+})
+
+test('sinal do Totem: anoitece na hora, ninguém morre e vale uma vez por partida', () => {
+  const s = day(played(TOTEM))
+  const after = reducer(s, { type: 'totemSignal', id: 'p0' })
+  assert.equal(after.view, 'night')
+  assert.equal(after.turn, 2)
+  assert.ok(after.players.every((p) => p.alive))
+  const day2 = day(after)
+  assert.equal(readyTotems(day2).length, 0)
+  assert.equal(reducer(day2, { type: 'totemSignal', id: 'p0' }), day2)
+})
+
+test('Totem não pode sinalizar à noite, morto ou depois do linchamento', () => {
+  const s = played(TOTEM)
+  assert.equal(reducer(s, { type: 'totemSignal', id: 'p0' }), s)
+  assert.equal(readyTotems(reducer(day(s), { type: 'setAlive', id: 'p0', alive: false })).length, 0)
+  const lynched = reducer(day(s), { type: 'lynch', id: 'p3' })
+  assert.equal(reducer(lynched, { type: 'totemSignal', id: 'p0' }), lynched)
+})
+
+test('sanitizeState preserva Adolescente/Totem e aceita partidas antigas', () => {
+  const s = reducer(reducer(day(played(TOTEM)), { type: 'totemSignal', id: 'p0' }), { type: 'toggleSpoke', id: 'p1' })
+  const json = JSON.parse(JSON.stringify(s))
+  assert.deepEqual(sanitizeState(json), s)
+  delete json.teenSpoke
+  delete json.powerUsed
+  assert.deepEqual(sanitizeState(json)?.powerUsed, [])
+  assert.equal(sanitizeState({ ...s, powerUsed: 'p0' }), null)
+})
+
+test('P.I. é da vila, acorda toda noite e o uso único fica registrado (com desfazer)', () => {
+  const s = played(['werewolf', 'pi', 'seer', 'villager', 'villager', 'villager'])
+  assert.deepEqual(nightSteps(s).map((x) => x.id), ['wolves', 'seer', 'pi'])
+  assert.equal(aliveCounts(s).wolves, 1)
+  const used = reducer(s, { type: 'togglePower', id: 'p1' })
+  const later = night(day(used))
+  assert.deepEqual(later.powerUsed, ['p1'])
+  assert.ok(nightSteps(later).some((x) => x.id === 'pi'))
+  assert.deepEqual(reducer(later, { type: 'togglePower', id: 'p1' }).powerUsed, [])
 })

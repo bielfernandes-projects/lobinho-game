@@ -55,6 +55,10 @@ export interface CadernetaState {
   hunterHandled: string[]
   /** Players who were the Cursed and became wolves: they still wake in the Cursed step every night. */
   cursedConverted: string[]
+  /** Teenage Werewolves who already said "lobisomem" today. */
+  teenSpoke: string[]
+  /** Players who already used a once-per-game power (Totem Wolf's signal, P.I.'s investigation). */
+  powerUsed: string[]
 }
 
 export type Action =
@@ -72,6 +76,9 @@ export type Action =
   | { type: 'toggleStep'; step: string }
   | { type: 'toNight' }
   | { type: 'toDay' }
+  | { type: 'toggleSpoke'; id: string }
+  | { type: 'totemSignal'; id: string }
+  | { type: 'togglePower'; id: string }
   | { type: 'addStrike'; id: string }
   | { type: 'removeStrike'; id: string }
   | { type: 'bombSkip'; id: string }
@@ -97,6 +104,8 @@ export function initialState(): CadernetaState {
     bomberHandled: [],
     hunterHandled: [],
     cursedConverted: [],
+    teenSpoke: [],
+    powerUsed: [],
   }
 }
 
@@ -170,6 +179,8 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
         bomberHandled: [],
         hunterHandled: [],
         cursedConverted: [],
+        teenSpoke: [],
+        powerUsed: [],
       }
     }
     case 'nextDeal': {
@@ -229,12 +240,31 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
             turn: state.turn + 1,
             doneSteps: [],
             lastLynchId: null,
+            teenSpoke: [],
             // The vampires pick a fresh victim every night.
             players: state.players.map((p) => (p.tags.includes('marked') ? { ...p, tags: p.tags.filter((t) => t !== 'marked') } : p)),
           }
         : state
     case 'toDay':
       return state.phase === 'play' ? { ...state, view: 'day' } : state
+    case 'toggleSpoke':
+      return {
+        ...state,
+        teenSpoke: state.teenSpoke.includes(action.id)
+          ? state.teenSpoke.filter((id) => id !== action.id)
+          : [...state.teenSpoke, action.id],
+      }
+    case 'togglePower':
+      return {
+        ...state,
+        powerUsed: state.powerUsed.includes(action.id)
+          ? state.powerUsed.filter((id) => id !== action.id)
+          : [...state.powerUsed, action.id],
+      }
+    case 'totemSignal':
+      // Night falls at once and nobody is eliminated (not even a silent Teenage Werewolf).
+      if (!readyTotems(state).some((p) => p.id === action.id)) return state
+      return reducer({ ...state, powerUsed: [...state.powerUsed, action.id] }, { type: 'toNight' })
     case 'addStrike':
       return mapPlayer(state, action.id, (p) => ({ ...p, strikes: clampStrikes(p.strikes + 1) }))
     case 'removeStrike':
@@ -269,6 +299,18 @@ export function pendingBombers(state: CadernetaState): CadernetaPlayer[] {
   return state.players.filter(
     (p) => p.role === 'mad_bomber' && !p.alive && !state.bomberHandled.includes(p.id),
   )
+}
+
+/** Living Teenage Werewolves who have not said "lobisomem" today: they die before night falls. */
+export function silentTeens(state: CadernetaState): CadernetaPlayer[] {
+  if (state.phase !== 'play' || state.view !== 'day') return []
+  return state.players.filter((p) => p.alive && p.role === 'teen_wolf' && !state.teenSpoke.includes(p.id))
+}
+
+/** Totem Wolves who can still signal today: once per game and only before the day's lynch. */
+export function readyTotems(state: CadernetaState): CadernetaPlayer[] {
+  if (state.phase !== 'play' || state.view !== 'day' || state.lastLynchId !== null) return []
+  return state.players.filter((p) => p.alive && p.role === 'totem_wolf' && !state.powerUsed.includes(p.id))
 }
 
 /** Current roles of everyone, alive or dead (the host may still "wake" dead roles to bluff). */
@@ -349,6 +391,10 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
   // Absent in games saved before the Cursed had a night step.
   const cursedConverted = s.cursedConverted ?? []
   if (!isStringArray(cursedConverted)) return null
+  // Absent in games saved before the Teenage Werewolf, the Totem Wolf and the P.I.
+  const teenSpoke = s.teenSpoke ?? []
+  const powerUsed = s.powerUsed ?? []
+  if (!isStringArray(teenSpoke) || !isStringArray(powerUsed)) return null
   return {
     v: STATE_VERSION,
     phase,
@@ -363,5 +409,7 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
     bomberHandled,
     hunterHandled,
     cursedConverted,
+    teenSpoke,
+    powerUsed,
   }
 }
