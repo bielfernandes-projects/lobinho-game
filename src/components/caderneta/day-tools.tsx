@@ -46,7 +46,7 @@ export function DayTools({ state, dispatch }: DayToolsProps) {
           </p>
           {confirmTotem === p.id ? (
             <>
-              <p className="text-[11px] text-amber-400">O dia acaba agora, sem eliminação. Vale só uma vez por partida.</p>
+              <p className="text-[11px] text-amber-400">O dia acaba agora, sem eliminação.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => dispatch({ type: 'totemSignal', id: p.id })} className={DANGER_BUTTON}>
                   Confirmar: anoitecer
@@ -73,7 +73,7 @@ export function DayTools({ state, dispatch }: DayToolsProps) {
         >
           <p className="text-xs text-neutral-300">
             🐺 <b>{p.name}</b> (Lobisomem Adolescente){' '}
-            {asking ? 'falou "lobisomem" hoje? Se não falou, morre antes de a noite cair.' : 'precisa falar "lobisomem" hoje.'}
+            {asking ? 'falou "lobisomem" hoje?' : 'precisa falar "lobisomem" hoje.'}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => dispatch({ type: 'toggleSpoke', id: p.id })} className={SMALL_BUTTON}>

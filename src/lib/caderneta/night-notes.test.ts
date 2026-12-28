@@ -4,14 +4,8 @@ import { powerKey, stepNotice, wolvesStepNotes } from './night-notes.ts'
 
 const pl = (role: string, alive = true) => ({ id: role + alive, role, alive, tags: [] as string[] })
 
-test('Lobo Alfa vivo lembra da regra da expansão; morto não', () => {
-  assert.ok(wolvesStepNotes([pl('alpha_wolf'), pl('villager')], 2).some((n) => n.includes('depois que um Lobisomem')))
-  assert.equal(wolvesStepNotes([pl('alpha_wolf', false), pl('werewolf')], 2).length, 0)
-})
-
-test('Lobo Mau vivo lembra dos 2 adjacentes; morto não', () => {
-  assert.equal(wolvesStepNotes([pl('bad_wolf'), pl('villager')], 1).length, 1)
-  assert.equal(wolvesStepNotes([pl('bad_wolf', false), pl('werewolf')], 1).length, 0)
+test('regras que já estão na carta (Alfa, Lobo Mau) não viram lembrete', () => {
+  assert.equal(wolvesStepNotes([pl('alpha_wolf'), pl('bad_wolf'), pl('villager')], 2).length, 0)
 })
 
 test('Lobo Vegetariano só some das noites 2+ se houver outros lobos', () => {
@@ -27,10 +21,8 @@ test('Wolverine como último lobo não mata', () => {
 
 const holder = (id: string, role: string, alive = true) => ({ id, name: id, role, alive, tags: [], note: '', strikes: 0 })
 
-test('lembrete do Lobo Alfa some depois que ele usa a transformação', () => {
+test('Alfa sem a transformação não transforma o passo dos lobos em blefe', () => {
   const alpha = holder('Ana', 'alpha_wolf')
-  assert.equal(wolvesStepNotes([alpha], 2, []).length, 1)
-  assert.equal(wolvesStepNotes([alpha], 2, ['Ana']).length, 0)
   assert.equal(stepNotice({ players: [alpha], powerUsed: ['Ana'] }, 'wolves', [alpha]), null)
 })
 
@@ -54,9 +46,9 @@ test('papel morto vira blefe só quando todos os donos morreram', () => {
   const dead = holder('Ana', 'bodyguard', false)
   const other = holder('Bia', 'bodyguard')
   const state = { players: [dead, other], powerUsed: [] }
-  assert.match(stepNotice(state, 'bodyguard', [dead])?.text ?? '', /Ana morreu: chame só para disfarçar/)
+  assert.match(stepNotice(state, 'bodyguard', [dead])?.text ?? '', /Chame só para disfarçar/)
   assert.equal(stepNotice(state, 'bodyguard', [dead, other]), null)
-  assert.match(stepNotice(state, 'bodyguard', [dead, { ...other, alive: false }])?.text ?? '', /Ana e Bia morreram/)
+  assert.match(stepNotice(state, 'bodyguard', [dead, { ...other, alive: false }])?.text ?? '', /Chame só para disfarçar/)
 })
 
 test('Vidente morta: acorda a Aprendiz viva; sem ela, é blefe', () => {

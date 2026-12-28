@@ -16,34 +16,23 @@ interface NightStepsListProps {
 // ponytail: Dire Wolf and Virginia Wolf share the 'companion' tag; both in one game show the same picks.
 // `max: null` = no cap (the cult grows every night); `skipRole` = the chooser is not pickable.
 const CONNECTIONS: Record<string, { tag: Tag; max: number | null; hint: string; skipRole?: string }> = {
-  cupid: { tag: 'soulmate', max: 2, hint: 'Anote os 2 apaixonados que o Cupido escolheu:' },
-  hoodlum: { tag: 'hoodlum', max: 2, hint: 'Anote os 2 alvos que o Bandido escolheu:', skipRole: 'hoodlum' },
+  cupid: { tag: 'soulmate', max: 2, hint: 'Apaixonados' },
+  hoodlum: { tag: 'hoodlum', max: 2, hint: 'Alvos', skipRole: 'hoodlum' },
   vampires: {
     tag: 'marked',
     max: 1,
-    hint: 'Anote o alvo dos vampiros (se for indicado de dia, morre na hora):',
+    hint: 'Alvo',
     skipRole: 'vampire',
   },
-  doppelganger: { tag: 'doppel', max: 1, hint: 'Anote o alvo que o Doppelgänger escolheu:', skipRole: 'doppelganger' },
+  doppelganger: { tag: 'doppel', max: 1, hint: 'Alvo', skipRole: 'doppelganger' },
   cult_leader: {
     tag: 'cult',
     max: null,
-    hint: 'Anote quem já entrou no culto (o culto vence quando todos os vivos estiverem nele):',
+    hint: 'No culto',
     skipRole: 'cult_leader',
   },
-  dire_wolf: { tag: 'companion', max: 1, hint: 'Anote o companheiro que o Lobo Aproveitador escolheu:' },
-  virginia_wolf: { tag: 'companion', max: 1, hint: 'Anote o par que a Virginia Wolf escolheu:' },
-}
-
-// One-line reminders of what the master must answer or resolve when the role wakes.
-const STEP_HINTS: Record<string, string> = {
-  mystic_seer: 'Mostre o papel exato do alvo (a Vidente comum só diz vila ou lobo).',
-  revealer: 'Se apontar um lobo, ele é eliminado; se errar, o Revelador é eliminado. Use "Matar" na lista.',
-  mentalist: 'Diga só se os dois jogadores apontados são do mesmo time ou não.',
-  cursed: 'Acorde-o toda noite, mesmo depois de virar lobo, e informe por sinal o time dele agora. Se os lobos o atacaram esta noite (e ninguém o salvou), ele não morre: vira Lobisomem. Só o ataque dos lobos converte; linchado ou morto de outro jeito, ele morre.',
-  totem_wolf: 'Combine um sinal discreto com ele. Uma vez por partida, de dia e antes da contagem final dos votos, o sinal encerra o dia na hora, sem eliminação.',
-  pi: 'Uma noite por partida (pode deixar para depois). Ele aponta um jogador e você sinaliza SIM se houver pelo menos um lobisomem entre o apontado e os vizinhos imediatos da esquerda e da direita, ou NÃO. Não diga quem nem quantos. O app não sabe como vocês estão sentados: confira na mesa. O Licano conta como NÃO.',
-  huntress: 'Uma vez por jogo. Ela só pode atirar a partir da 2ª noite (por isso não acorda na 1ª).',
+  dire_wolf: { tag: 'companion', max: 1, hint: 'Companheiro' },
+  virginia_wolf: { tag: 'companion', max: 1, hint: 'Par' },
 }
 
 export function NightStepsList({ state, dispatch }: NightStepsListProps) {
@@ -119,7 +108,6 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                 {notice && (
                   <p className={`text-xs font-bold ${notice.bluff ? 'text-neutral-400' : 'text-blue-300'}`}>{notice.text}</p>
                 )}
-                {STEP_HINTS[step.id] && !notice?.bluff && <p className="text-[11px] text-amber-400">💡 {STEP_HINTS[step.id]}</p>}
                 {step.id === 'totem_wolf' &&
                   holders.map((p) => (
                     <input
@@ -135,7 +123,6 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                   ))}
                 {oneShot && wielders.length > 0 && (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] text-neutral-500">Aceso = ainda tem. Toque quando usar (ou para desfazer).</p>
                     {wielders.map((p) => (
                       <div key={p.id} className="flex items-center gap-2">
                         {wielders.length > 1 && <span className="text-[11px] text-neutral-400">{p.name}</span>}
@@ -171,8 +158,8 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                         <div key={p.id} className="space-y-1.5">
                           <p className={`text-xs font-bold ${turned ? 'text-red-400' : 'text-blue-300'}`}>
                             {turned
-                              ? `🐺 Informe a ${p.name}: VOCÊ É LOBO (passa a acordar com os lobos)`
-                              : `🏘️ Informe a ${p.name}: VOCÊ AINDA É DA VILA`}
+                              ? '🐺 Sinalize: é LOBO'
+                              : '🏘️ Sinalize: é da VILA'}
                           </p>
                           <button
                             type="button"
@@ -187,7 +174,7 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                       )
                     })}
                 {step.id === 'wolves' &&
-                  wolvesStepNotes(state.players, state.turn, state.powerUsed).map((note) => (
+                  wolvesStepNotes(state.players, state.turn).map((note) => (
                     <p key={note} className="text-[11px] text-amber-400">{note}</p>
                   ))}
                 {CONNECTIONS[step.id] && (() => {
@@ -197,8 +184,8 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                   const total = max ?? options.filter((p) => p.alive).length
                   return (
                     <div className="space-y-1.5">
-                      <p className="text-[11px] text-amber-400">
-                        💡 {hint} ({picked}/{total})
+                      <p className="text-[11px] text-neutral-400">
+                        {hint} ({picked}/{total})
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {options.map((p) => {
