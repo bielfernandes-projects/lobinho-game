@@ -3,6 +3,13 @@
 ## Overview
 A real-time multiplayer Werewolf (Lobisomem) party game built with Next.js 16, Supabase (PostgreSQL + Realtime), and Tailwind CSS. Host creates a room, players join, host configures the role scenario, and the classic night/day cycle plays out with a Tribunal day-phase system.
 
+### `<current>` — Caderneta: Lobisomem Adolescente e Lobo Totem
+
+- **Papéis** (só na Caderneta, `cadernetaOnly`): `teen_wolf` (-4) e `totem_wolf` (-9), nos lobos de `WOLF_ROLES` e `WOLF_TEAM_ROLES`. Regras em `game_rules.md` 7.4.
+- **Adolescente**: de dia, `DayTools` lista quem ainda não falou "lobisomem" (`silentTeens`, `teenSpoke`, zerado a cada noite). "Anoitecer" com alguém pendente não anoitece: pede "já falou" ou "não falou: morre", e a morte aparece com o texto para o mestre anunciar antes de a noite cair. Não conta como linchamento.
+- **Totem**: passo próprio na 1ª noite para anotar o sinal (usa a nota do jogador). De dia, o botão "Fez o sinal" (com confirmação) dispara `totemSignal`: gasta o uso (`totemUsed`) e vai direto para a noite, sem eliminação nem punição do Adolescente. Indisponível depois do linchamento do dia (`readyTotems`).
+- **Files**: `src/lib/{cards,night-steps}.ts`, `src/lib/caderneta/{state,winner}.ts` (+ testes), `src/components/caderneta/{day-tools,night-steps-list}.tsx`, `docs/game_rules.md`. Sem migration.
+
 ### `<current>` — Amaldiçoado só vira lobo pelo ataque dos lobos
 
 - **Regra** (decisão do dono do projeto): linchado, envenenado ou morto de qualquer outro jeito, o Amaldiçoado **morre**. Substitui a regra anterior de "sobrevive ao linchamento".

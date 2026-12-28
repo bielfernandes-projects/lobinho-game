@@ -4,7 +4,7 @@ import { useState, type Dispatch } from 'react'
 import { DRUNK_ROLE_OPTIONS, roleName } from '@/lib/cards'
 import { RoleInfoButton } from '@/components/role-info-button'
 import { wolvesStepNotes } from '@/lib/caderneta/night-notes'
-import { nextStepId, nightSteps, type Action, type CadernetaState, type Tag } from '@/lib/caderneta/state'
+import { NOTE_MAX, nextStepId, nightSteps, type Action, type CadernetaState, type Tag } from '@/lib/caderneta/state'
 
 interface NightStepsListProps {
   state: CadernetaState
@@ -41,6 +41,7 @@ const STEP_HINTS: Record<string, string> = {
   revealer: 'Se apontar um lobo, ele é eliminado; se errar, o Revelador é eliminado. Use "Matar" na lista.',
   mentalist: 'Diga só se os dois jogadores apontados são do mesmo time ou não.',
   cursed: 'Acorde-o toda noite, mesmo depois de virar lobo, e informe por sinal o time dele agora. Se os lobos o atacaram esta noite (e ninguém o salvou), ele não morre: vira Lobisomem. Só o ataque dos lobos converte; linchado ou morto de outro jeito, ele morre.',
+  totem_wolf: 'Combine um sinal discreto com ele. Uma vez por partida, de dia e antes da contagem final dos votos, o sinal encerra o dia na hora, sem eliminação.',
   huntress: 'Uma vez por jogo. Ela só pode atirar a partir da 2ª noite (por isso não acorda na 1ª).',
 }
 
@@ -112,6 +113,19 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                   {holders.map((p) => (p.alive ? p.name : `${p.name} †`)).join(', ')}
                 </p>
                 {STEP_HINTS[step.id] && <p className="text-[11px] text-amber-400">💡 {STEP_HINTS[step.id]}</p>}
+                {step.id === 'totem_wolf' &&
+                  holders.map((p) => (
+                    <input
+                      key={p.id}
+                      type="text"
+                      value={p.note}
+                      maxLength={NOTE_MAX}
+                      onChange={(e) => dispatch({ type: 'setNote', id: p.id, note: e.target.value })}
+                      aria-label={`Sinal combinado com ${p.name}`}
+                      placeholder="Sinal combinado (ex.: coçar a orelha)"
+                      className="w-full px-3 py-2 rounded-lg text-xs bg-neutral-900 border border-neutral-800 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-red-800"
+                    />
+                  ))}
                 {step.id === 'cursed' &&
                   holders
                     .filter((p) => p.alive)

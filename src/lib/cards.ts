@@ -51,6 +51,8 @@ export const ROLE_STYLE: Record<string, string> = {
   bad_wolf: 'bg-red-200 text-red-800 border-red-400',
   fruit_brute: 'bg-red-100 text-red-700 border-red-300',
   wolverine: 'bg-red-100 text-red-700 border-red-300',
+  teen_wolf: 'bg-red-100 text-red-700 border-red-300',
+  totem_wolf: 'bg-red-100 text-red-700 border-red-300',
   hoodlum: 'bg-gray-200 text-gray-700 border-gray-400',
   vampire: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-300',
   mad_bomber: 'bg-orange-100 text-orange-700 border-orange-300',
@@ -101,6 +103,8 @@ export const ROLE_LABEL: Record<string, string> = {
   bad_wolf: '🐺 Lobo Mau',
   fruit_brute: '🐺 Lobo Vegetariano',
   wolverine: '🐺 Wolverine',
+  teen_wolf: '🐺 Lobisomem Adolescente',
+  totem_wolf: '🐺 Lobo Totem',
   hoodlum: '🎯 Bandido',
   vampire: '🧛 Vampiro',
   mad_bomber: '💣 Mad Bomber',
@@ -151,6 +155,8 @@ export const ROLE_TRANSLATION: Record<string, string> = {
   bad_wolf: 'Lobo Mau',
   fruit_brute: 'Lobo Vegetariano',
   wolverine: 'Wolverine',
+  teen_wolf: 'Lobisomem Adolescente',
+  totem_wolf: 'Lobo Totem',
   hoodlum: 'Bandido',
   vampire: 'Vampiro',
   mad_bomber: 'Mad Bomber',
@@ -475,6 +481,24 @@ export const CARD_CATALOG: CardDefinition[] = [
     cadernetaOnly: true,
     description:
       'Acorda com os lobos toda noite. Se for o último lobo do jogo, não consegue eliminar ninguém à noite.',
+  },
+  {
+    id: 'teen_wolf',
+    name: 'Teenage Werewolf',
+    points: -4,
+    team: 'wolf',
+    cadernetaOnly: true,
+    description:
+      'Acorda com os lobos toda noite. Todo dia você precisa falar a palavra "lobisomem"; se não falar, morre antes de a noite cair.',
+  },
+  {
+    id: 'totem_wolf',
+    name: 'Totem Wolf',
+    points: -9,
+    team: 'wolf',
+    cadernetaOnly: true,
+    description:
+      'Acorda com os lobos toda noite. Na 1ª noite, combine um sinal discreto com o mestre. Uma vez por partida, durante o dia e antes da contagem final dos votos, faça o sinal: o dia acaba na hora, sem eliminação.',
   },
   {
     id: 'hoodlum',

@@ -403,6 +403,8 @@ For each role:
 | `dire_wolf` | Dire Wolf | Lobo Aproveitador | Wolf | -4 | Official |
 | `fruit_brute` | Fruit Brute | Lobo Vegetariano | Wolf | -3 | Official |
 | `wolverine` | Wolverine | Wolverine | Wolf | -4 | Official |
+| `teen_wolf` | Teenage Werewolf | Lobisomem Adolescente | Wolf | -4 | Official Expansion (Classic Movie Monsters) |
+| `totem_wolf` | Totem Wolf | Lobo Totem | Wolf | -9 | Source unverified (treat as Fan-Made) |
 | `virginia_wolf` | Virginia Wolf | Quem Tem Medo do Lobo Mau? | Wolf | -2 | Official |
 | `cupid` | Cupid | Cupido | Independent | -3 | Official |
 | `cult_leader` | Cult Leader | Líder de Culto | Independent | +1 | Official |
@@ -419,8 +421,8 @@ For each role:
 > **Caderneta-only, village (Hunting Party)**: `mad_bomber` (-2, confirmed on the card), `mystic_seer` (+9), `revealer` (+4), `mentalist` (+6). Mad Bomber: when he dies, the players seated immediately to his left and right also die. The app cannot know the real seating, so it only warns the Moderator, who eliminates them by hand (same for the Vampire Hunter and the Bad Wolf's 2 adjacent kills). The Alpha Wolf now follows the Hunting Party card in the Caderneta: once per game, only after a Werewolf was eliminated during the day, the wolves may turn their victim into a Werewolf instead of killing; online still enforces the original rule.
 > **Drunk**: the Moderator **chooses** the hidden role (any card except the Drunk; Villager and Werewolf listed first, Villager is the default) — no random draw. In Caderneta mode the choice can also be changed at the night-3 reveal; online it is fixed at scenario time.
 > **Cursed**: in the Caderneta, wakes every night (after the Witch, before the Seer), even after conversion, so the Moderator can signal the current team; the Moderator marks the conversion by hand. Online there is no such step: the conversion is automatic and the player sees a banner.
-> **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
-> **NOT yet implemented** online: the five roles above.
+> **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `teen_wolf`, `totem_wolf`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
+> **NOT yet implemented** online: the seven roles above.
 
 ### 7.3 Village Roles (Aldeia)
 
@@ -840,6 +842,26 @@ For each role:
 | **Description (PT)** | A cada noite, acorde com os outros Lobisomens. Se você for o último Lobisomem no jogo, não conseguirá eliminar um jogador a noite. |
 | **Mechanics** | Standard wolf, but with a critical weakness: if the Wolverine is the last wolf alive, it cannot perform the night kill. |
 
+#### `teen_wolf` — Teenage Werewolf / Lobisomem Adolescente
+| Field | Value |
+|-------|-------|
+| Team | Wolf |
+| Pts | -4 (project value; no official value found) |
+| Type | Official Expansion (Classic Movie Monsters) |
+| Wake | Every night, with wolves |
+| **Description (PT)** | Todo dia você precisa falar a palavra "lobisomem"; se não falar, morre antes de a noite cair. |
+| **Mechanics** | Must say "lobisomem" out loud every day. If not, dies before night falls and the Moderator announces the death right away (the penalty is this project's rule). It is not a lynch. If the Totem Wolf ends the day early, there is no penalty that day. Caderneta-only: the Moderator marks who spoke. |
+
+#### `totem_wolf` — Totem Wolf / Lobo Totem
+| Field | Value |
+|-------|-------|
+| Team | Wolf |
+| Pts | -9 (-8 if the signal were not allowed after a nomination) |
+| Type | Source unverified: not found in any official list; rules given by the project owner |
+| Wake | Every night with wolves, plus alone on night 1 to agree on the signal |
+| **Description (PT)** | Na 1ª noite, combine um sinal discreto com o mestre. Uma vez por partida, durante o dia e antes da contagem final dos votos, faça o sinal: o dia acaba na hora, sem eliminação. |
+| **Mechanics** | Once per game, while alive, any time during the day before the final vote count (even after a nomination). Night falls immediately and nobody is eliminated. Caderneta-only: the Moderator writes the signal down and taps the button. |
+
 #### `virginia_wolf` — Virginia Wolf / "Quem Tem Medo do Lobo Mau?"
 | Field | Value |
 |-------|-------|
@@ -1000,6 +1022,8 @@ These roles were created by the community or the project. They are NOT part of t
 | `dire_wolf` | ✅ Yes | Werewolf |
 | `fruit_brute` | ✅ Yes | Werewolf |
 | `wolverine` | ✅ Yes | Werewolf |
+| `teen_wolf` | ✅ Yes | Werewolf |
+| `totem_wolf` | ✅ Yes | Werewolf |
 | `virginia_wolf` | ✅ Yes | Werewolf |
 | `cupid` | ❌ No | Independent, but not "werewolf" |
 | `cult_leader` | ❌ No | Independent |

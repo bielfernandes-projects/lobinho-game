@@ -24,7 +24,7 @@ export interface WinnerPlayer {
 export const WOLF_TEAM_ROLES: readonly string[] = [
   'werewolf', 'wolf_cub', 'alpha_wolf', 'dire_wolf', 'virginia_wolf', 'sorceress', 'minion',
   // Caderneta-only wolves (no SQL mirror yet).
-  'bad_wolf', 'fruit_brute', 'wolverine',
+  'bad_wolf', 'fruit_brute', 'wolverine', 'teen_wolf', 'totem_wolf',
 ]
 
 export const WINNER_VIEW: Record<Winner, { emoji: string; title: string }> = {
