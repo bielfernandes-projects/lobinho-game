@@ -57,8 +57,8 @@ export interface CadernetaState {
   cursedConverted: string[]
   /** Teenage Werewolves who already said "lobisomem" today. */
   teenSpoke: string[]
-  /** Totem Wolves who already used their once-per-game signal. */
-  totemUsed: string[]
+  /** Players who already used a once-per-game power (Totem Wolf's signal, P.I.'s investigation). */
+  powerUsed: string[]
 }
 
 export type Action =
@@ -78,6 +78,7 @@ export type Action =
   | { type: 'toDay' }
   | { type: 'toggleSpoke'; id: string }
   | { type: 'totemSignal'; id: string }
+  | { type: 'togglePower'; id: string }
   | { type: 'addStrike'; id: string }
   | { type: 'removeStrike'; id: string }
   | { type: 'bombSkip'; id: string }
@@ -104,7 +105,7 @@ export function initialState(): CadernetaState {
     hunterHandled: [],
     cursedConverted: [],
     teenSpoke: [],
-    totemUsed: [],
+    powerUsed: [],
   }
 }
 
@@ -179,7 +180,7 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
         hunterHandled: [],
         cursedConverted: [],
         teenSpoke: [],
-        totemUsed: [],
+        powerUsed: [],
       }
     }
     case 'nextDeal': {
@@ -253,10 +254,17 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
           ? state.teenSpoke.filter((id) => id !== action.id)
           : [...state.teenSpoke, action.id],
       }
+    case 'togglePower':
+      return {
+        ...state,
+        powerUsed: state.powerUsed.includes(action.id)
+          ? state.powerUsed.filter((id) => id !== action.id)
+          : [...state.powerUsed, action.id],
+      }
     case 'totemSignal':
       // Night falls at once and nobody is eliminated (not even a silent Teenage Werewolf).
       if (!readyTotems(state).some((p) => p.id === action.id)) return state
-      return reducer({ ...state, totemUsed: [...state.totemUsed, action.id] }, { type: 'toNight' })
+      return reducer({ ...state, powerUsed: [...state.powerUsed, action.id] }, { type: 'toNight' })
     case 'addStrike':
       return mapPlayer(state, action.id, (p) => ({ ...p, strikes: clampStrikes(p.strikes + 1) }))
     case 'removeStrike':
@@ -302,7 +310,7 @@ export function silentTeens(state: CadernetaState): CadernetaPlayer[] {
 /** Totem Wolves who can still signal today: once per game and only before the day's lynch. */
 export function readyTotems(state: CadernetaState): CadernetaPlayer[] {
   if (state.phase !== 'play' || state.view !== 'day' || state.lastLynchId !== null) return []
-  return state.players.filter((p) => p.alive && p.role === 'totem_wolf' && !state.totemUsed.includes(p.id))
+  return state.players.filter((p) => p.alive && p.role === 'totem_wolf' && !state.powerUsed.includes(p.id))
 }
 
 /** Current roles of everyone, alive or dead (the host may still "wake" dead roles to bluff). */
@@ -383,10 +391,10 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
   // Absent in games saved before the Cursed had a night step.
   const cursedConverted = s.cursedConverted ?? []
   if (!isStringArray(cursedConverted)) return null
-  // Absent in games saved before the Teenage Werewolf and the Totem Wolf.
+  // Absent in games saved before the Teenage Werewolf, the Totem Wolf and the P.I.
   const teenSpoke = s.teenSpoke ?? []
-  const totemUsed = s.totemUsed ?? []
-  if (!isStringArray(teenSpoke) || !isStringArray(totemUsed)) return null
+  const powerUsed = s.powerUsed ?? []
+  if (!isStringArray(teenSpoke) || !isStringArray(powerUsed)) return null
   return {
     v: STATE_VERSION,
     phase,
@@ -402,6 +410,6 @@ export function sanitizeState(raw: unknown): CadernetaState | null {
     hunterHandled,
     cursedConverted,
     teenSpoke,
-    totemUsed,
+    powerUsed,
   }
 }

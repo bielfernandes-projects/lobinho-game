@@ -343,7 +343,18 @@ test('sanitizeState preserva Adolescente/Totem e aceita partidas antigas', () =>
   const json = JSON.parse(JSON.stringify(s))
   assert.deepEqual(sanitizeState(json), s)
   delete json.teenSpoke
-  delete json.totemUsed
-  assert.deepEqual(sanitizeState(json)?.totemUsed, [])
-  assert.equal(sanitizeState({ ...s, totemUsed: 'p0' }), null)
+  delete json.powerUsed
+  assert.deepEqual(sanitizeState(json)?.powerUsed, [])
+  assert.equal(sanitizeState({ ...s, powerUsed: 'p0' }), null)
+})
+
+test('P.I. é da vila, acorda toda noite e o uso único fica registrado (com desfazer)', () => {
+  const s = played(['werewolf', 'pi', 'seer', 'villager', 'villager', 'villager'])
+  assert.deepEqual(nightSteps(s).map((x) => x.id), ['wolves', 'seer', 'pi'])
+  assert.equal(aliveCounts(s).wolves, 1)
+  const used = reducer(s, { type: 'togglePower', id: 'p1' })
+  const later = night(day(used))
+  assert.deepEqual(later.powerUsed, ['p1'])
+  assert.ok(nightSteps(later).some((x) => x.id === 'pi'))
+  assert.deepEqual(reducer(later, { type: 'togglePower', id: 'p1' }).powerUsed, [])
 })

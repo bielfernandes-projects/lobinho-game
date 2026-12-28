@@ -385,6 +385,7 @@ For each role:
 | `mystic_seer` | Mystic Seer | Vidente Mística | Village | +9 | Official Expansion (Hunting Party) |
 | `revealer` | Revealer | Revelador | Village | +4 | Official Expansion (Hunting Party) |
 | `mentalist` | Mentalist | Mentalista | Village | +6 | Official Expansion (Hunting Party) |
+| `pi` | P.I. (Paranormal Investigator) | Investigador Paranormal | Village | +3 | Official |
 | `old_witch` | Old Witch | Bruxa Velha | Village | +3 | Official |
 | `drunk` | Drunk | Bêbado | Village → other | +4 | Official |
 | `diseased` | Diseased | Doente | Village | +3 | Official Expansion |
@@ -421,8 +422,8 @@ For each role:
 > **Caderneta-only, village (Hunting Party)**: `mad_bomber` (-2, confirmed on the card), `mystic_seer` (+9), `revealer` (+4), `mentalist` (+6). Mad Bomber: when he dies, the players seated immediately to his left and right also die. The app cannot know the real seating, so it only warns the Moderator, who eliminates them by hand (same for the Vampire Hunter and the Bad Wolf's 2 adjacent kills). The Alpha Wolf now follows the Hunting Party card in the Caderneta: once per game, only after a Werewolf was eliminated during the day, the wolves may turn their victim into a Werewolf instead of killing; online still enforces the original rule.
 > **Drunk**: the Moderator **chooses** the hidden role (any card except the Drunk; Villager and Werewolf listed first, Villager is the default) — no random draw. In Caderneta mode the choice can also be changed at the night-3 reveal; online it is fixed at scenario time.
 > **Cursed**: in the Caderneta, wakes every night (after the Witch, before the Seer), even after conversion, so the Moderator can signal the current team; the Moderator marks the conversion by hand. Online there is no such step: the conversion is automatic and the player sees a banner.
-> **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `teen_wolf`, `totem_wolf`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
-> **NOT yet implemented** online: the seven roles above.
+> **Caderneta-only** (implemented in the single-phone Caderneta mode, NOT yet in the online game/database): `bad_wolf`, `fruit_brute`, `wolverine`, `teen_wolf`, `totem_wolf`, `pi`, `hoodlum`, `vampire`. Caderneta simplifications: Hoodlum reaching its goal only shows a notice to the Moderator (never ends the game); Vampires win only once no wolves live and they are at least half of the living; with a living Vampire, a dead Hunter shows the Moderator the Vampire Hunter rule (the Vampire seated closest to him also dies if the Vampires killed him); the Moderator checks the table and eliminates by hand.
+> **NOT yet implemented** online: the eight roles above.
 
 ### 7.3 Village Roles (Aldeia)
 
@@ -521,6 +522,15 @@ For each role:
 | Wake | Each night (optional) |
 | **Description (EN)** | Each night you may point to two players, and are told if those players are on the same team or not. |
 | **Mechanics** | Caderneta-only: the Moderator answers "same team" / "different teams" by hand. |
+
+#### `pi` — P.I. (Paranormal Investigator) / Investigador Paranormal
+| Field | Value |
+|-------|-------|
+| Team | Village |
+| Pts | +3 |
+| Wake | Each night until used (one-shot); still called afterwards as a bluff |
+| **Description (PT)** | Uma noite por partida, aponte para um jogador. O mestre diz se há pelo menos um lobisomem entre ele e os dois vizinhos imediatos, sem dizer quem nem quantos. |
+| **Mechanics** | One-shot. The Moderator answers only yes/no for the trio: target, immediate left neighbour, immediate right neighbour. Caderneta-only: the app does not know the seating, so the Moderator checks the table and answers by hand; the app records that the power was used. |
 
 #### `bodyguard` — Bodyguard / Guarda-costas
 | Field | Value |
@@ -990,6 +1000,7 @@ These roles were created by the community or the project. They are NOT part of t
 | `seer` | ❌ No | Village |
 | `apprentice_seer` | ❌ No | Village |
 | `witch` | ❌ No | Village |
+| `pi` | ❌ No | Village |
 | `aura_seer` | ❌ No | Village |
 | `bodyguard` | ❌ No | Village |
 | `priest` | ❌ No | Village |

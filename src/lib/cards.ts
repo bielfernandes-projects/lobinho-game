@@ -59,6 +59,7 @@ export const ROLE_STYLE: Record<string, string> = {
   mystic_seer: 'bg-purple-100 text-purple-700 border-purple-300',
   revealer: 'bg-amber-100 text-amber-700 border-amber-300',
   mentalist: 'bg-indigo-100 text-indigo-700 border-indigo-300',
+  pi: 'bg-indigo-100 text-indigo-700 border-indigo-300',
 }
 
 export const ROLE_LABEL: Record<string, string> = {
@@ -111,6 +112,7 @@ export const ROLE_LABEL: Record<string, string> = {
   mystic_seer: '🔮 Vidente Mística',
   revealer: '⚡ Revelador',
   mentalist: '🧠 Mentalista',
+  pi: '🕵️ Investigador Paranormal',
 }
 
 export const ROLE_TRANSLATION: Record<string, string> = {
@@ -163,6 +165,7 @@ export const ROLE_TRANSLATION: Record<string, string> = {
   mystic_seer: 'Vidente Mística',
   revealer: 'Revelador',
   mentalist: 'Mentalista',
+  pi: 'Investigador Paranormal',
 }
 
 export const CARD_CATALOG: CardDefinition[] = [
@@ -552,6 +555,15 @@ export const CARD_CATALOG: CardDefinition[] = [
     cadernetaOnly: true,
     description:
       'Toda noite, você pode apontar dois jogadores e saber se eles estão no mesmo time ou não.',
+  },
+  {
+    id: 'pi',
+    name: 'P.I.',
+    points: 3,
+    team: 'village',
+    cadernetaOnly: true,
+    description:
+      'Uma noite por partida, aponte para um jogador. O mestre diz se há pelo menos um lobisomem entre ele e os dois vizinhos imediatos (esquerda e direita), sem dizer quem nem quantos.',
   },
 ]
 

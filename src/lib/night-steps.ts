@@ -53,6 +53,7 @@ export const NIGHT_STEPS: NightStep[] = [
   { id: 'mystic_seer', roles: ['mystic_seer'], styleRole: 'mystic_seer', label: '🔮 Vidente Mística', wakeLabel: '🔮 Acordar Vidente Mística', when: 'any', actions: [] },
   { id: 'revealer', roles: ['revealer'], styleRole: 'revealer', label: '⚡ Revelador', wakeLabel: '⚡ Acordar Revelador', when: 'any', actions: [] },
   { id: 'mentalist', roles: ['mentalist'], styleRole: 'mentalist', label: '🧠 Mentalista', wakeLabel: '🧠 Acordar Mentalista', when: 'any', actions: [] },
+  { id: 'pi', roles: ['pi'], styleRole: 'pi', label: '🕵️ P.I. (Investigador Paranormal)', wakeLabel: '🕵️ Acordar P.I.', when: 'any', actions: [], cadernetaOnly: true },
   { id: 'sorceress', roles: ['sorceress'], styleRole: 'sorceress', label: '🔮 Feiticeira', wakeLabel: '🔮 Acordar Feiticeira', when: 'any', actions: ['sorceress_search'] },
   { id: 'chupacabra', roles: ['chupacabra'], styleRole: 'chupacabra', label: '🦇 Chupacu', wakeLabel: '🦇 Acordar Chupacu', when: 'any', actions: ['chupacabra_kill'] },
   { id: 'huntress', roles: ['huntress'], styleRole: 'huntress', label: '🏹 Caçadora', wakeLabel: '🏹 Acordar Caçadora', when: 'not_first', actions: ['huntress_kill'] },
