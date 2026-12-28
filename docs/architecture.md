@@ -3,6 +3,14 @@
 ## Overview
 A real-time multiplayer Werewolf (Lobisomem) party game built with Next.js 16, Supabase (PostgreSQL + Realtime), and Tailwind CSS. Host creates a room, players join, host configures the role scenario, and the classic night/day cycle plays out with a Tribunal day-phase system.
 
+### `<current>` — Caderneta: botões de uso único e "chame só para disfarçar"
+
+- **Botões liga/desliga** (`ONE_SHOTS` em `night-notes.ts`): Bruxa (Vida e Morte), Padre, Caçadora, P.I. e Lobo Alfa (no passo dos lobos). Aceso = ainda tem; apagado = usado; o mesmo toque desfaz. Só registram o uso, não aplicam efeito. Gravados em `powerUsed` com `powerKey` (`p1`, ou `p1:life` / `p1:death` na Bruxa).
+- **Aviso de blefe** (`stepNotice`): quando todos os donos do passo morreram ou já gastaram tudo. Os lobos nunca viram blefe por causa do Alfa; só o lembrete dele some.
+- **Vidente Aprendiz**: com a Vidente morta e a Aprendiz viva, o passo da Vidente manda acordar a Aprendiz.
+- **P.I.**: o lembrete diz que o Licano conta como NÃO.
+- **Files**: `src/lib/caderneta/{night-notes,state}.ts` (+ testes), `night-steps-list.tsx`, `docs/game_rules.md`. Sem migration.
+
 ### `<current>` — Caderneta: P.I. (Investigador Paranormal)
 
 - **Papel** `pi` (vila, +3, `cadernetaOnly`): acorda toda noite depois do Mentalista. O passo lembra a regra do trio (apontado + vizinhos imediatos, só SIM/NÃO) e tem o botão "usou o poder" (com desfazer). Depois de usar, continua na ordem como blefe, com o aviso. O mestre responde olhando a mesa, porque o app não sabe quem senta onde.

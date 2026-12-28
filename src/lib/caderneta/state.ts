@@ -57,7 +57,7 @@ export interface CadernetaState {
   cursedConverted: string[]
   /** Teenage Werewolves who already said "lobisomem" today. */
   teenSpoke: string[]
-  /** Players who already used a once-per-game power (Totem Wolf's signal, P.I.'s investigation). */
+  /** Players who already used a once-per-game power (see `powerKey` in night-notes.ts). */
   powerUsed: string[]
 }
 
@@ -78,7 +78,7 @@ export type Action =
   | { type: 'toDay' }
   | { type: 'toggleSpoke'; id: string }
   | { type: 'totemSignal'; id: string }
-  | { type: 'togglePower'; id: string }
+  | { type: 'togglePower'; key: string }
   | { type: 'addStrike'; id: string }
   | { type: 'removeStrike'; id: string }
   | { type: 'bombSkip'; id: string }
@@ -257,9 +257,9 @@ export function reducer(state: CadernetaState, action: Action): CadernetaState {
     case 'togglePower':
       return {
         ...state,
-        powerUsed: state.powerUsed.includes(action.id)
-          ? state.powerUsed.filter((id) => id !== action.id)
-          : [...state.powerUsed, action.id],
+        powerUsed: state.powerUsed.includes(action.key)
+          ? state.powerUsed.filter((id) => id !== action.key)
+          : [...state.powerUsed, action.key],
       }
     case 'totemSignal':
       // Night falls at once and nobody is eliminated (not even a silent Teenage Werewolf).
