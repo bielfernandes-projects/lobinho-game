@@ -563,7 +563,7 @@ export const CARD_CATALOG: CardDefinition[] = [
     team: 'village',
     cadernetaOnly: true,
     description:
-      'Uma noite por partida, aponte para um jogador. O mestre diz se há pelo menos um lobisomem entre ele e os dois vizinhos imediatos (esquerda e direita), sem dizer quem nem quantos.',
+      'Uma noite por partida, aponte para um jogador. O mestre diz se há pelo menos um lobisomem entre ele e os dois vizinhos imediatos (esquerda e direita), sem dizer quem nem quantos. O Licano não conta.',
   },
 ]
 

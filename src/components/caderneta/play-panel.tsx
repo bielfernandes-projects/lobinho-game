@@ -40,10 +40,7 @@ export function PlayPanel({ state, dispatch }: PlayPanelProps) {
       {hunters.map((h) => (
         <div key={h.id} className="rounded-xl border border-fuchsia-800/60 bg-fuchsia-950/20 px-4 py-3 space-y-2 text-xs text-fuchsia-200">
           <p>
-            🔫 <b>{h.name}</b> (Caçador) morreu e há Vampiros no jogo, então ele é um <b>Caçador de Vampiros</b>.
-            Se ele foi morto <b>pelos vampiros</b>, o vampiro sentado mais perto dele também morre. O app não sabe como
-            vocês estão sentados: <b>você confere na mesa e elimina o vampiro</b> (botão &quot;Matar&quot; na lista).
-            Se ele morreu de outro jeito, nada acontece.
+            🔫 <b>{h.name}</b> (Caçador) morreu. Se foi pelos vampiros, elimine o vampiro mais perto dele.
           </p>
           <button
             type="button"
@@ -58,9 +55,7 @@ export function PlayPanel({ state, dispatch }: PlayPanelProps) {
       {bombers.map((b) => (
         <div key={b.id} className="rounded-xl border border-orange-800/60 bg-orange-950/20 px-4 py-3 space-y-2 text-xs text-orange-200">
           <p>
-            💣 <b>{b.name}</b> (Mad Bomber) morreu e leva junto os <b>dois jogadores sentados ao lado dele</b> (um de cada
-            lado). O app não sabe como vocês estão sentados: <b>você confere na mesa e elimina os dois</b> (botão
-            &quot;Matar&quot; na lista).
+            💣 <b>{b.name}</b> (Mad Bomber) morreu. Elimine os dois vizinhos dele.
           </p>
           <button
             type="button"
@@ -74,14 +69,13 @@ export function PlayPanel({ state, dispatch }: PlayPanelProps) {
 
       {hoodlum && (
         <p className="rounded-xl border border-neutral-600 bg-neutral-900 px-4 py-3 text-xs text-neutral-300">
-          🎯 <b>{hoodlum.name}</b> (Bandido) cumpriu o objetivo: os 2 alvos morreram e ele está vivo. Você decide se
-          fala agora ou não; o jogo continua.
+          🎯 <b>{hoodlum.name}</b> (Bandido) cumpriu o objetivo. O jogo continua.
         </p>
       )}
 
       {state.view === 'day' && marked.length > 0 && (
         <p className="rounded-xl border border-fuchsia-800/50 bg-fuchsia-950/20 px-4 py-3 text-xs text-fuchsia-300">
-          🧛 Marcado pelos vampiros: <b>{marked.map((p) => p.name).join(', ')}</b>. Se for indicado hoje, morre na hora.
+          🧛 Marcado pelos vampiros: <b>{marked.map((p) => p.name).join(', ')}</b> (morre se for indicado)
         </p>
       )}
 

@@ -3,6 +3,14 @@
 ## Overview
 A real-time multiplayer Werewolf (Lobisomem) party game built with Next.js 16, Supabase (PostgreSQL + Realtime), and Tailwind CSS. Host creates a room, players join, host configures the role scenario, and the classic night/day cycle plays out with a Tribunal day-phase system.
 
+### `<current>` — Caderneta: passos da noite sem texto repetido
+
+- **Princípio** (pedido do dono do projeto): os textos são **lembrança para o mestre, não manual de como mestrar**. A regra do papel fica só na carta (ⓘ). O passo mostra apenas o que fazer agora ou o que muda nesta noite.
+- **Removidos**: `STEP_HINTS` inteiro, os lembretes do Lobo Alfa e do Lobo Mau, a legenda dos botões de uso. **Encurtados**: conexões ("Apaixonados (0/2)"), sinal do Amaldiçoado, aviso de blefe, Aprendiz.
+- **Mantidos** por dependerem da partida: Lobo Vegetariano não acorda, Wolverine sozinho. O detalhe do Licano no P.I. foi para a carta.
+- **Também encurtados**: avisos do Caçador de Vampiros, Mad Bomber, Bandido, vampiros, Totem e Adolescente.
+- **Files**: `src/components/caderneta/{night-steps-list,play-panel,day-tools}.tsx`, `src/lib/caderneta/night-notes.ts` (+ testes), `src/lib/cards.ts`.
+
 ### `<current>` — Caderneta: botões de uso único e "chame só para disfarçar"
 
 - **Botões liga/desliga** (`ONE_SHOTS` em `night-notes.ts`): Bruxa (Vida e Morte), Padre, Caçadora, P.I. e Lobo Alfa (no passo dos lobos). Aceso = ainda tem; apagado = usado; o mesmo toque desfaz. Só registram o uso, não aplicam efeito. Gravados em `powerUsed` com `powerKey` (`p1`, ou `p1:life` / `p1:death` na Bruxa).
