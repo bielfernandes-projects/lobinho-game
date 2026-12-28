@@ -3,7 +3,7 @@
 import { useState, type Dispatch } from 'react'
 import { DRUNK_ROLE_OPTIONS, roleName } from '@/lib/cards'
 import { RoleInfoButton } from '@/components/role-info-button'
-import { wolvesStepNotes } from '@/lib/caderneta/night-notes'
+import { ONE_SHOTS, powerKey, stepNotice, wolvesStepNotes } from '@/lib/caderneta/night-notes'
 import { NOTE_MAX, nextStepId, nightSteps, type Action, type CadernetaState, type Tag } from '@/lib/caderneta/state'
 
 interface NightStepsListProps {
@@ -42,7 +42,7 @@ const STEP_HINTS: Record<string, string> = {
   mentalist: 'Diga só se os dois jogadores apontados são do mesmo time ou não.',
   cursed: 'Acorde-o toda noite, mesmo depois de virar lobo, e informe por sinal o time dele agora. Se os lobos o atacaram esta noite (e ninguém o salvou), ele não morre: vira Lobisomem. Só o ataque dos lobos converte; linchado ou morto de outro jeito, ele morre.',
   totem_wolf: 'Combine um sinal discreto com ele. Uma vez por partida, de dia e antes da contagem final dos votos, o sinal encerra o dia na hora, sem eliminação.',
-  pi: 'Uma noite por partida (pode deixar para depois). Ele aponta um jogador e você sinaliza SIM se houver pelo menos um lobisomem entre o apontado e os vizinhos imediatos da esquerda e da direita, ou NÃO. Não diga quem nem quantos. O app não sabe como vocês estão sentados: confira na mesa.',
+  pi: 'Uma noite por partida (pode deixar para depois). Ele aponta um jogador e você sinaliza SIM se houver pelo menos um lobisomem entre o apontado e os vizinhos imediatos da esquerda e da direita, ou NÃO. Não diga quem nem quantos. O app não sabe como vocês estão sentados: confira na mesa. O Licano conta como NÃO.',
   huntress: 'Uma vez por jogo. Ela só pode atirar a partir da 2ª noite (por isso não acorda na 1ª).',
 }
 
@@ -84,6 +84,9 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
               (p) => step.roles.includes(p.role) || (step.id === 'cursed' && state.cursedConverted.includes(p.id)),
             )
             const isNext = step.id === next
+            const notice = stepNotice(state, step.id, holders)
+            const oneShot = ONE_SHOTS[step.id]
+            const wielders = oneShot ? holders.filter((p) => p.alive && p.role === oneShot.role) : []
             return (
               <li
                 key={step.id}
@@ -113,7 +116,10 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                 <p className="text-[11px] text-neutral-500">
                   {holders.map((p) => (p.alive ? p.name : `${p.name} †`)).join(', ')}
                 </p>
-                {STEP_HINTS[step.id] && <p className="text-[11px] text-amber-400">💡 {STEP_HINTS[step.id]}</p>}
+                {notice && (
+                  <p className={`text-xs font-bold ${notice.bluff ? 'text-neutral-400' : 'text-blue-300'}`}>{notice.text}</p>
+                )}
+                {STEP_HINTS[step.id] && !notice?.bluff && <p className="text-[11px] text-amber-400">💡 {STEP_HINTS[step.id]}</p>}
                 {step.id === 'totem_wolf' &&
                   holders.map((p) => (
                     <input
@@ -127,28 +133,35 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                       className="w-full px-3 py-2 rounded-lg text-xs bg-neutral-900 border border-neutral-800 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-red-800"
                     />
                   ))}
-                {step.id === 'pi' &&
-                  holders
-                    .filter((p) => p.alive)
-                    .map((p) => {
-                      const used = state.powerUsed.includes(p.id)
-                      return (
-                        <div key={p.id} className="space-y-1.5">
-                          {used && (
-                            <p className="text-xs font-bold text-neutral-400">
-                              🚫 {p.name} já usou o poder: chame só para disfarçar.
-                            </p>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => dispatch({ type: 'togglePower', id: p.id })}
-                            className="w-full px-3 py-2 rounded-lg text-xs font-bold bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-neutral-100 cursor-pointer transition-all"
-                          >
-                            {used ? '↺ Desfazer: ainda não usou' : `🕵️ ${p.name} usou o poder esta noite`}
-                          </button>
-                        </div>
-                      )
-                    })}
+                {oneShot && wielders.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] text-neutral-500">Aceso = ainda tem. Toque quando usar (ou para desfazer).</p>
+                    {wielders.map((p) => (
+                      <div key={p.id} className="flex items-center gap-2">
+                        {wielders.length > 1 && <span className="text-[11px] text-neutral-400">{p.name}</span>}
+                        {oneShot.powers.map((power) => {
+                          const key = powerKey(p.id, power.id)
+                          const available = !state.powerUsed.includes(key)
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => dispatch({ type: 'togglePower', key })}
+                              aria-pressed={available}
+                              className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
+                                available
+                                  ? 'bg-emerald-950/40 border-emerald-700 text-emerald-300'
+                                  : 'bg-neutral-950 border-neutral-800 text-neutral-600 line-through'
+                              }`}
+                            >
+                              {power.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {step.id === 'cursed' &&
                   holders
                     .filter((p) => p.alive)
@@ -174,7 +187,7 @@ export function NightStepsList({ state, dispatch }: NightStepsListProps) {
                       )
                     })}
                 {step.id === 'wolves' &&
-                  wolvesStepNotes(state.players, state.turn).map((note) => (
+                  wolvesStepNotes(state.players, state.turn, state.powerUsed).map((note) => (
                     <p key={note} className="text-[11px] text-amber-400">{note}</p>
                   ))}
                 {CONNECTIONS[step.id] && (() => {
